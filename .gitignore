@@ -1,0 +1,21 @@
+# Secrets: never commit (Sketchfab token lives here)
+.env
+.env.*
+!.env.example
+
+# Installed packages and build output
+node_modules/
+dist/
+
+# Big generated files that stay on this laptop
+shots/
+trailer_frames/
+trailer_check/
+trailer_video.mp4
+
+# Raw downloads (zips are unpacked into public/models/)
+downloads/
+*.zip
+
+# Local Claude Code settings
+.claude/settings.local.json

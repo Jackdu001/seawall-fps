@@ -1,0 +1,21 @@
+#!/bin/sh
+# Lock 2: refuse any commit that includes a .env file or the Sketchfab token.
+. "$(dirname "$0")/secret-check.sh"
+
+git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
+  if is_env_path "$f"; then
+    echo "$f" > .git/secret-check-hit
+  fi
+done
+if [ -f .git/secret-check-hit ]; then
+  f=$(cat .git/secret-check-hit); rm -f .git/secret-check-hit
+  block "the file '$f' holds secrets and must never be committed."
+fi
+
+token=$(read_token)
+if [ -n "$token" ]; then
+  if git diff --cached -U0 --no-color | grep -q -F -- "$token"; then
+    block "a staged file contains the Sketchfab token."
+  fi
+fi
+exit 0
