@@ -22,6 +22,10 @@ Step 7 of 15 DONE (round 3 robot play: 14 of 14 checks PASS). Next: step 8, the 
 4. Shot-checker round 1, MAJOR 1: drones don't match plan section 2. Rotor rings are flat pale cream with black blades and no orange glow; bodies read dark maroon/brown, not red (`02_walkway`, `03_firing_drone`, `05_hud_combat`). Fix: orange glow on the rotor rings strong enough for bloom, a clearer red body.
 5. Shot-checker round 1, MAJOR 2: muzzle flash far too big. It covers the lower-right quarter, hides the rifle and its cyan glow, floods nearby surfaces orange and tints the sky (`03`, `05`). Fix: smaller flash sprite, a weaker, shorter-range flash light, fade within 1 to 2 frames.
 
+## To fix after round 3 (Jack, 2026-12-20, voice: "We can do it after round three")
+1. Wetter floor: more puddles and a glossier wet deck, done without ray tracing (darker, shinier deck, puddles with ripples, cheap reflections), keeping the frame rate.
+2. The sea flashes oddly when walking DOWN the east stairs while facing the sea (up the stairs and on the walkway look fine).
+
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
 
