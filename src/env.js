@@ -233,9 +233,9 @@ export function makeWet(material, puddleTex, scale = 1 / 22) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; varying float vUp; uniform sampler2D puddleMap;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         float pud = smoothstep(0.40, 0.60, texture2D(puddleMap, vWPos.xz * ${scale.toFixed(5)}).r) * step(0.9, vUp);
-        diffuseColor.rgb *= mix(0.62, 0.28, pud);`)
+        diffuseColor.rgb *= mix(0.62, 0.42, pud); // step 9 round 2: was 0.28, read as dark blobs under lamps`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor * 0.55, 0.035, pud);`)
+        roughnessFactor = mix(roughnessFactor * 0.55, 0.07, pud); // was 0.035: a wider sheen from the lamps`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(mix(normal, nonPerturbedNormal, pud * 0.9));`);
   };

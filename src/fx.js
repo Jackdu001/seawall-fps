@@ -64,7 +64,8 @@ export class Fx {
     // M4: effects reuse a fixed set of objects made here. Making and throwing away a material per shot
     // also threw away its compiled shader, so the next shot had to compile it again (a hitch per shot).
     const tracerMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.93, 0.62).multiplyScalar(5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-    const tracerGeo = new THREE.CylinderGeometry(0.022, 0.022, 1, 6, 1, true).rotateX(Math.PI / 2); // length 1, scaled per shot
+    // Tapered: thin at the rifle end (-Z after the turn), full width at the far end (+Z faces the target).
+    const tracerGeo = new THREE.CylinderGeometry(0.022, 0.006, 1, 6, 1, true).rotateX(Math.PI / 2); // length 1, scaled per shot
     this.tracers = Array.from({ length: 8 }, () => {
       const m = new THREE.Mesh(tracerGeo, tracerMat.clone());
       m.visible = false; m.frustumCulled = false; m.userData.life = 0;

@@ -116,7 +116,12 @@ const _mv = new THREE.Vector3();
 rifle.events.onFire = (origin, dir, hit) => {
   // The rifle is drawn with its own camera; map its muzzle into the world camera's space.
   const mView = view.muzzleView(_mv);
-  const muzzle = mView.clone().applyMatrix4(camera.matrixWorld);
+  // Step 9 round 2: the rifle camera (58 deg) and the world camera (72 deg) differ, so the same point
+  // shows in different places on screen. Find the screen spot of the muzzle in the rifle view and put the
+  // tracer start on that ray, 1.2 m out (the rifle is drawn on top, so the beam comes out of the tip).
+  const ndc = mView.clone().project(view.camera);
+  const muzzle = new THREE.Vector3(ndc.x, ndc.y, 0.5).unproject(camera).sub(camera.position).normalize()
+    .multiplyScalar(1.2).add(camera.position);
   fx.tracer(muzzle, hit.point);
   fx.muzzle(mView, muzzle);
   fx.shell(mView);

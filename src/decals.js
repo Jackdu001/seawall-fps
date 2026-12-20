@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { mulberry32 } from './rng.js';
 
 const OFF_WHITE = '#e6e1cf', YELLOW = '#e8b81f';
-const BRIDGED = new Set('0468ABDOPQR9'.split(''));
+// Letters that get a stencil bridge. Step 9 round 2: '4', '6', '8', '9' and 'B' left out, since the cut
+// made them read as two letters ("N-04" looked like "N-0B4E"); the bridge is also thinner.
+const BRIDGED = new Set('0ADOPQR'.split(''));
 
 export function stencilTexture(text, { color = OFF_WHITE, seed = 1, px = 220 } = {}) {
   const rnd = mulberry32(seed * 7919 + text.length);
@@ -27,7 +29,7 @@ export function stencilTexture(text, { color = OFF_WHITE, seed = 1, px = 220 } =
     if (BRIDGED.has(ch)) {
       // stencil bridge: a thin vertical gap through the middle of the letter
       g.globalCompositeOperation = 'destination-out';
-      g.fillRect(x + widths[i] / 2 - px * 0.03, h * 0.1, px * 0.06, h * 0.8);
+      g.fillRect(x + widths[i] / 2 - px * 0.02, h * 0.1, px * 0.04, h * 0.8);
     }
     x += widths[i] + spacing;
   });
@@ -93,10 +95,71 @@ export function addMarkings(scene, level) {
   const doorCode = stencil('07', { height: 2.2, color: YELLOW, seed: 11 });
   doorCode.position.set(1.2, 2.6 - level.doorH / 2, 0.17);
   level.door.add(doorCode);
+  addDoorFrame(scene, level);
   // Sea-wall parapets, inner faces.
   [[-30, -20, 'SW-1'], [-30, -64, 'SW-3'], [30, -30, 'SW-2'], [30, -76, 'SW-4']].forEach(([x, z, t], i) => {
     add(t, { height: 0.6, seed: 20 + i }, [x + (x < 0 ? 0.02 : -0.02), 0.55, z], [0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]);
   });
+}
+
+// Step 9 round 2: make the uplink door opening easy to read. Hazard-striped posts and beam around
+// the opening, an amber light bar above it, and a glowing rack panel on the inside back wall that
+// shows through once the door slides open. Emissive only: no new lights, so no extra shader cost.
+function hazardTexture() {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#16130c'; g.fillRect(0, 0, 64, 256);
+  g.fillStyle = YELLOW;
+  for (let y = -64; y < 320; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y - 40); g.lineTo(64, y - 16); g.lineTo(0, y + 24); g.fill(); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+function rackTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 192;
+  const g = c.getContext('2d');
+  g.fillStyle = '#05080c'; g.fillRect(0, 0, 256, 192);
+  const rnd = mulberry32(4242);
+  for (let col = 0; col < 4; col++) for (let row = 0; row < 9; row++) {
+    const x = 10 + col * 61, y = 10 + row * 20;
+    g.fillStyle = '#0d1a24'; g.fillRect(x, y, 54, 15);
+    g.fillStyle = rnd() < 0.8 ? '#5fd6ff' : '#ffb347';
+    for (let k = 0; k < 4; k++) if (rnd() < 0.7) g.fillRect(x + 4 + k * 7, y + 6, 4, 3);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function addDoorFrame(scene, level) {
+  const z = level.uplinkFrontZ + 0.04, half = 3, H = level.doorH, post = 0.42;
+  const tex = hazardTexture();
+  const mk = (w, h, rx, ry) => {
+    const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
+    return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.22, roughness: 0.6, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  };
+  for (const sx of [-1, 1]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(post, H + post), mk(post, H + post, 1, (H + post) / 1.6));
+    m.position.set(sx * (half + post / 2), (H + post) / 2, z);
+    scene.add(m);
+  }
+  const beamTex = tex.clone(); beamTex.needsUpdate = true; beamTex.rotation = Math.PI / 2; beamTex.center.set(0.5, 0.5); beamTex.repeat.set(1, (2 * half) / 1.6);
+  const beamMat = new THREE.MeshStandardMaterial({ map: beamTex, emissiveMap: beamTex, emissive: 0xffffff, emissiveIntensity: 0.22, roughness: 0.6, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(2 * half, post), beamMat);
+  beam.position.set(0, H + post / 2, z);
+  scene.add(beam);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(2 * half + 2 * post, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x2a1a08, emissive: 0xffa040, emissiveIntensity: 4 }));
+  bar.position.set(0, H + post + 0.12, z + 0.06);
+  scene.add(bar);
+  // Inside: the back wall of the passage (uplink_back's front face) gets a glowing equipment panel.
+  const back = level.colliders.find((c) => c.name === 'uplink_back');
+  if (back) {
+    const rack = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.9), new THREE.MeshBasicMaterial({ map: rackTexture(), color: new THREE.Color(1.6, 1.6, 1.6), fog: true }));
+    rack.position.set(0, 2.1, back.box.max.z + 0.03);
+    scene.add(rack);
+  }
 }
 
 // Fresh paint patches with our own codes over the long sides of every container
