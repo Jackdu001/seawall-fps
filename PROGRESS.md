@@ -1,4 +1,4 @@
-Step 9 of 15 DONE (fix round 1: all 5 problems fixed; Jack approved rain, drones, flash and stairs, and chose the first-fix fog level, 0.011). Next: rerun `npm run shots` (fog changed since round 2), then the shot-checker round 2, per the M5 loop.
+Step 7 of 15 DONE (round 2 robot play: 14 of 14 checks PASS, with the first-fix fog). Next: step 8, the shot-checker round 2 on the new `shots/`, per the M5 loop.
 
 # PROGRESS
 
@@ -33,7 +33,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 4 | Build the game (M1 to M4) | done |
 | 5 | Run it | done |
 | 6 | Write the test script | done |
-| 7 | Robot play | done |
+| 7 | Robot play | done (round 2: PASS) |
 | 8 | Check (shot-checker) | done (round 1: FIX) |
 | 9 | Fix | round 1 done (5 of 5 fixed) |
 | 10 | Stop and ask | pending |
@@ -161,3 +161,8 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Jack (after the compact): "actually I want to go back to round one fog level", then picked "The first fix" (not the original 0.0145).
 - `src/env.js`: fog 0.011, horizon blend 0.32, mist opacity 0.04 + 0.05, the same values as commit 699db82. The rain stays at the approved fixed level (4200 streaks, opacity 0.2, none in the first 2 m).
 - Check: `node tools/spots.js shots_quick/fog_back` took all 6 spots, no console errors; `01_dock_overview` shows the first-fix look.
+### 2026-12-20, step 7: robot play, round 2
+- `npm run shots` with the first-fix fog (0.011): **PASS, 14 of 14 checks**, loaded in 8.3 s, no console errors. GPU at 15% before the run.
+- Walk: 14 of 14 waypoints in 56.6 s, 8 kills, 24 hits from 25 shots; drones fired 5 shots, 2 hits, 14 damage. No drone inside a box, none below 2 m.
+- Frames: average 6.86 ms, median 8.3, 95% 12.5, worst 20.9. 6 frames over 16.7 ms, 0 over 33.3 ms (the earlier round-2 run had 17 and 1). Within the plan's budget.
+- 6 screenshots in `shots/` (local only) for step 8.
