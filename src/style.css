@@ -23,6 +23,11 @@ html, body {
 .objective { margin-top: 6px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; border-left: 2px solid var(--cy); padding-left: 10px; }
 .timer { margin-top: 6px; font-size: 15px; letter-spacing: .2em; color: var(--cy); padding-left: 12px; }
 .hud-bl { position: absolute; bottom: 38px; left: 44px; }
+/* Locked-door message (Jack, polish round 4): under the crosshair, red-orange, fades in and out. */
+.notice { position: absolute; top: 61%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 19px; letter-spacing: .22em;
+  text-transform: uppercase; color: #ff9478; padding: 6px 16px; background: rgba(8, 4, 4, .45); border-left: 2px solid #ff4a2a;
+  text-shadow: 0 0 8px rgba(0, 0, 0, .8); opacity: 0; transition: opacity .25s; }
+.notice.show { opacity: 1; }
 .hp-row { font-size: 34px; font-weight: 300; letter-spacing: .06em; display: flex; align-items: center; gap: 10px; }
 .plus { color: var(--cy); font-size: 30px; font-weight: 400; }
 .hp-bar { margin-top: 6px; width: 210px; height: 5px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 9px, transparent 9px 12px); }

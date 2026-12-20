@@ -153,6 +153,7 @@ function addDoorFrame(scene, level) {
   const bar = new THREE.Mesh(new THREE.BoxGeometry(2 * half + 2 * post, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0x2a1a08, emissive: 0xffa040, emissiveIntensity: 4 }));
   bar.position.set(0, H + post + 0.12, z + 0.06);
   scene.add(bar);
+  level.doorBar = bar; // the game turns it red while the door is locked (wave 1)
   // Inside: the back wall of the passage (uplink_back's front face) gets a glowing equipment panel.
   const back = level.colliders.find((c) => c.name === 'uplink_back');
   if (back) {

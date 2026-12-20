@@ -1,4 +1,4 @@
-Step 7 of 15 DONE (polish round 4: sea flashing fixed, wetter floor added, robot run PASS 14 of 14). Next: step 8, shot-checker round 4 (Sonnet 5.5).
+Step 9 of 15 DONE (polish round 4: sea flashing fixed, wetter floor, plus a locked-door message Jack asked for). Next: step 7 robot run again (the door change came after the last run), then step 8 shot-checker round 4.
 
 # PROGRESS
 
@@ -222,3 +222,10 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 ### 2026-12-20, step 7: robot play, round 4
 - `npm run shots`: **PASS, 14 of 14 checks**, loaded in 9.9 s, no console errors. Walk: 14 of 14 waypoints, 9 kills, 27 hits from 28 shots; drones fired 5 shots, 3 hits, 21 damage.
 - Frames: average 7.2 ms, median 8.3, 95% 12.5, worst 35.7. 41 frames over 16.7 ms, 1 over 33.3 ms. GPU was at 9% before the run (round 3 had 34% and 268 slow frames), which fits the earlier finding that the spikes came from other GPU load. The wet deck did not slow the game down.
+### 2026-12-20, step 9: locked-door message (Jack, while playing round 4)
+- Jack (voice): walking to the uplink door, it "doesn't open". Not a bug: by design the door stays locked until all 4 wave-1 drones are down ("Clear the approach"), then it opens when you walk up ("Reach the uplink"). But the game never said so. Jack: "Add the door hint".
+- Fix:
+  - `src/game.js`: during wave 1, within 13 m of the door, a message under the crosshair says "Door locked /// clear the approach: N drones left"; it hides when you walk away or when wave 1 is cleared.
+  - The light bar over the door is deep red while locked (softer glow, so it doesn't wash out to pink) and turns amber when it unlocks.
+  - `src/hud.js` and `src/style.css`: new `notice` element (red-orange text on a faint dark strip, fades in and out). `src/decals.js` keeps a handle to the light bar.
+- Test (test-first): 3 new checks in `tools/flow-test.js`. Old code: all 3 FAIL. New code: PASS (shut in wave 1 with message and red bar; message hides away from the door; after wave 1, message gone and bar amber). Whole flow test 11 of 11 PASS, `npx vite build` OK. `tools/closeup.js` can now keep wave 1's drones (`name+drones`).

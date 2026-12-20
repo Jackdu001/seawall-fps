@@ -4,6 +4,9 @@ import * as THREE from 'three';
 import { CFG } from './config.js';
 import { rng } from './rng.js';
 
+// Door light bar: deep red with a softer glow while locked (a strong red glow washes out to pink), amber when open.
+const DOOR_LOCKED = [0xff0a00, 2.2], DOOR_OPEN = [0xffa040, 4];
+
 export class Game {
   constructor({ level, player, drones, rifle, hud }) {
     Object.assign(this, { level, player, drones, rifle, hud });
@@ -36,6 +39,10 @@ export class Game {
     if (s === 'reach') hud.setObjective('Reach the uplink');
     if (s === 'wave2') { hud.setObjective('Defend the uplink'); this.defendLeft = CFG.waves.defendTime; this.wave2Spawned = 0; }
     if (s !== 'wave2') hud.setTimer(null);
+    // Light bar over the uplink door: red while it is locked (wave 1), amber once it unlocks.
+    const bar = this.level.doorBar?.material, [hex, glow] = s === 'wave1' ? DOOR_LOCKED : DOOR_OPEN;
+    if (bar) { bar.emissive.setHex(hex); bar.emissiveIntensity = glow; }
+    if (s !== 'wave1') hud.notice('');
     this.onStateChange?.(s);
   }
 
@@ -56,6 +63,13 @@ export class Game {
     if (this.state !== 'wave1' && this.doorT < 1 && this.state !== 'reach') {
       this.doorT = Math.min(1, this.doorT + dt / 2.5);
       level.setDoorOpen(this.doorT);
+    }
+
+    // Near the door before wave 1 is cleared: say why it won't open (Jack found the door "doesn't open").
+    if (this.state === 'wave1') {
+      const near = Math.hypot(player.pos.x - CFG.uplink.doorX, player.pos.z - CFG.uplink.doorZ) < CFG.uplink.triggerDist + 4;
+      const n = drones.alive.length;
+      this.hud.notice(near ? `Door locked /// clear the approach: ${n} drone${n === 1 ? '' : 's'} left` : '');
     }
 
     if (this.state === 'wave1' && drones.alive.length === 0) this.setState('reach');

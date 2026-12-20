@@ -11,6 +11,7 @@ export class Hud {
         <div class="crosshair"><i></i><i></i><i></i><i></i></div>
         <div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div>
         <div class="damage" id="damage"></div>
+        <div class="notice" id="notice"></div>
       </div>
       <div id="caption"></div>
       <div id="screen" class="screen">
@@ -44,6 +45,14 @@ export class Hud {
   setObjective(text) { this.el('objective').textContent = text; }
   setTimer(sec) { this.el('timer').textContent = sec == null ? '' : `00:${String(Math.max(0, Math.ceil(sec))).padStart(2, '0')}`; }
   hitMarker() { this.hitTimer = 0.12; }
+  // A short message under the crosshair (e.g. the locked door). Only touches the page when it changes.
+  notice(text) {
+    if (text === this.noticeText) return;
+    this.noticeText = text;
+    const n = this.el('notice');
+    if (text) n.textContent = text;
+    n.classList.toggle('show', !!text);
+  }
   caption(text) { const c = this.el('caption'); c.textContent = text || ''; c.classList.toggle('show', !!text); }
 
   update(dt, player, rifle) {

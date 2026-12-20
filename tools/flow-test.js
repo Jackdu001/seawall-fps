@@ -56,6 +56,20 @@ try {
     g.player.pos.set(24, 0, -17); g.player.yaw = 0; g.player.input.f = 1;
     run(4, god); g.player.input.f = 0;
     out.walkway = g.player.pos.toArray().map((v) => +v.toFixed(2));
+    // Locked door (polish round 4, Jack: the door "doesn't open"): during wave 1 the door stays shut,
+    // a message says why near it, and the light bar is red; once wave 1 is cleared the bar turns amber.
+    g.game.begin(); g.hud.hideScreen();
+    const notice = document.getElementById('notice');
+    const bar = () => g.level.doorBar?.material.emissive.getHexString();
+    g.player.pos.set(0, 0, -97); g.player.yaw = 0; g.player.vel.set(0, 0, 0);
+    run(1, god);
+    out.locked = { state: g.game.state, door: g.level.doorOpen, shown: notice?.classList.contains('show'), text: notice?.textContent, bar: bar() };
+    g.player.pos.set(0, 0, -60);
+    run(0.5, god);
+    out.lockedAway = notice?.classList.contains('show');
+    g.drones.clear();
+    run(0.2, god);
+    out.unlocked = { state: g.game.state, shown: notice?.classList.contains('show'), bar: bar() };
     return out;
   });
   console.log(JSON.stringify(r));
@@ -65,6 +79,9 @@ try {
   check('door opened', r.end.door === 1);
   check('standing still -> lose screen', r.lose.state === 'lose' && r.lose.health === 0 && r.lose.screen === 'lose', JSON.stringify(r.lose));
   check('container blocks the player', r.blocked > -14.78 + 0.0 && r.blocked < -14.3, `z=${r.blocked} (container face at -14.78, radius 0.4)`);
+  check('locked door: shut in wave 1, says why, red bar', r.locked.state === 'wave1' && r.locked.door === 0 && r.locked.shown && /door locked/i.test(r.locked.text) && r.locked.bar === 'ff0a00', JSON.stringify(r.locked));
+  check('locked message hides away from the door', r.lockedAway === false);
+  check('wave 1 cleared: message gone, bar amber', r.unlocked.state === 'reach' && !r.unlocked.shown && r.unlocked.bar === 'ffa040', JSON.stringify(r.unlocked));
   check('stairs lead up onto the walkway', r.walkway[1] > 2.3 && r.walkway[2] < -26, JSON.stringify(r.walkway));
 } finally {
   await browser.close();

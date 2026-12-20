@@ -1,5 +1,6 @@
 // Dev check: screenshots from any spots, for looking closely at one thing.
 //   node tools/closeup.js <outDir> name:x,y,z,yaw,pitch [...]
+// A name ending in '+drones' keeps wave 1's drones (so the game stays in wave 1).
 // Uses ?autotest=1 (seed 7, frame loop stopped) on port 5192 at 1920x1080.
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -23,14 +24,15 @@ try {
   for (const spec of specs) {
     const [name, nums] = spec.split(':');
     const [x, y, z, yaw, pitch] = nums.split(',').map(Number);
-    await page.evaluate(([x, y, z, yaw, pitch]) => {
+    await page.evaluate(([x, y, z, yaw, pitch, keep]) => {
       const a = window.__game.autotest;
       a.reset();
-      window.__game.drones.clear();
+      if (keep) window.__game.drones.alive.forEach((d) => { d.fireIn = 999; });
+      else window.__game.drones.clear();
       a.place([x, y, z], yaw, pitch);
       a.run(0.5);
-    }, [x, y, z, yaw, pitch]);
-    const file = join(out, `${name}.png`);
+    }, [x, y, z, yaw, pitch, name.endsWith('+drones')]);
+    const file = join(out, `${name.replace('+drones', '')}.png`);
     await page.screenshot({ path: file });
     console.log(file);
   }
