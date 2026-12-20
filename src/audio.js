@@ -5,9 +5,11 @@ import * as THREE from 'three';
 import { mulberry32 } from './rng.js';
 
 const BASE = '/audio/pool/';
+// How fast each sound fades with distance (default 0.07). Explosions carry much further.
+const FALLOFF = { explosion: 0.015, enemy_death: 0.03 };
 const VOL = {
   rifle_shot: 0.55, drone_shot: 0.5, rifle_reload: 0.7, shell_tink: 0.16, footstep_metal: 0.32, footstep_concrete: 0.3,
-  impact_metal: 0.45, impact_concrete: 0.45, enemy_hit: 0.55, enemy_death: 0.7, explosion: 0.9, rotor_hum_loop: 0.35, ambience_loop: 0.45,
+  impact_metal: 0.45, impact_concrete: 0.45, enemy_hit: 0.55, enemy_death: 0.9, explosion: 1.3, rotor_hum_loop: 0.35, ambience_loop: 0.45,
 };
 
 export class Audio {
@@ -71,7 +73,7 @@ export class Audio {
       const L = opts.listener;
       const dx = opts.at.x - L.pos.x, dz = opts.at.z - L.pos.z, dy = opts.at.y - L.pos.y;
       const dist = Math.hypot(dx, dy, dz);
-      gain *= 1 / (1 + Math.max(0, dist - 2) * 0.07);
+      gain *= 1 / (1 + Math.max(0, dist - 2) * (FALLOFF[cat] ?? 0.07));
       const right = new THREE.Vector2(Math.cos(L.yaw), -Math.sin(L.yaw));
       const pan = ctx.createStereoPanner();
       pan.pan.value = THREE.MathUtils.clamp((dx * right.x + dz * right.y) / Math.max(dist, 1), -0.85, 0.85);

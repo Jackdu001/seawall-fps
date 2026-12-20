@@ -13,6 +13,7 @@ export function makeTemplate(scene, { rotY = 0, hide = [], shadows = true } = {}
     if (!o.isMesh) return;
     if (hide.some((h) => o.name.includes(h))) o.visible = false;
     o.castShadow = shadows; o.receiveShadow = true;
+    for (const m of [].concat(o.material)) makeSolid(m);
   });
   const turn = new THREE.Group();
   turn.rotation.y = rotY;
@@ -26,6 +27,20 @@ export function makeTemplate(scene, { rotY = 0, hide = [], shadows = true } = {}
   tpl.updateMatrixWorld(true);
   const size = visibleBox(tpl, new THREE.Box3()).getSize(new THREE.Vector3());
   return { tpl, size };
+}
+
+// Some downloaded models mark solid parts as see-through ("BLEND"). three.js then stops those parts
+// hiding what is behind them, so containers looked see-through. Make them solid, with alpha used only
+// as a clean cut-out (for sticker layers). Sticker layers sit on the body, so pull them slightly
+// towards the camera to stop the two surfaces flickering through each other.
+const STICKERS = ['UV_SET_02', 'Decor'];
+function makeSolid(m) {
+  if (!m.transparent || m.opacity < 0.5) return;
+  m.transparent = false;
+  m.depthWrite = true;
+  m.alphaTest = 0.5;
+  if (STICKERS.includes(m.name)) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; }
+  m.needsUpdate = true;
 }
 
 function visibleBox(obj, out) {

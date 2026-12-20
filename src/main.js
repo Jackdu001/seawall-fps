@@ -114,6 +114,8 @@ drones.events.onKill = (d) => {
   fx.explosion(d.pos.clone(), d.mesh.userData.debrisMat || fx.shellMat);
   audio.play('enemy_death', { at: d.pos, listener: listener() }, T());
   audio.play('explosion', { at: d.pos, listener: listener() }, T());
+  // Deeper second layer (same sound slowed down) so the blast has a low thump.
+  audio.play('explosion', { at: d.pos, listener: listener(), rate: 0.6, gain: 0.75, delay: 0.03 }, T());
 };
 drones.events.onShoot = (d, from) => audio.play('drone_shot', { at: from, listener: listener(), gain: 0.9 }, T());
 drones.events.onBoltHit = (b, kind, p) => {
