@@ -13,6 +13,8 @@ import { applyProps, makeDroneFactory } from './props.js';
 import { addMarkings, containerCodes } from './decals.js';
 import { ViewModel } from './viewmodel.js';
 import { makeComposer } from './post.js';
+import { Fx } from './fx.js';
+import { Audio } from './audio.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.has('trailer') ? 'trailer' : params.has('autotest') ? 'autotest' : 'play';
@@ -78,26 +80,50 @@ const view = new ViewModel(assets.models.rifle, env.envMap);
 const post = makeComposer(renderer, scene, camera, view.scene, view.camera);
 hud.el('prompt').textContent = 'Click to play';
 
-// Simple tracer beam (M3 adds muzzle flash, sparks, scorch decals).
-const tracers = [];
-const tracerMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.95, 0.7).multiplyScalar(4), transparent: true });
-function addTracer(from, to) {
-  const len = from.distanceTo(to);
-  const geo = new THREE.CylinderGeometry(0.012, 0.012, len, 5, 1, true);
-  geo.rotateX(Math.PI / 2);
-  const m = new THREE.Mesh(geo, tracerMat.clone());
-  m.position.copy(from).lerp(to, 0.5);
-  m.lookAt(to);
-  scene.add(m);
-  tracers.push({ m, life: 0.06 });
-}
+// ---------- feel: effects and sound (M3) ----------
+const fx = new Fx(scene, view.scene, level);
+const audio = new Audio();
+const listener = () => ({ pos: camera.position, yaw: player.yaw });
+const T = () => game.time;
+const _mv = new THREE.Vector3();
 rifle.events.onFire = (origin, dir, hit) => {
-  // Start the beam at the rifle muzzle (bottom right of the view), not the eye.
-  // The rifle is drawn with its own camera; map its muzzle into the world camera's view.
-  const muzzle = view.muzzleView().applyMatrix4(camera.matrixWorld);
-  addTracer(muzzle, hit.point);
-  if (hit.drone) hud.hitMarker();
+  // The rifle is drawn with its own camera; map its muzzle into the world camera's space.
+  const mView = view.muzzleView(_mv);
+  const muzzle = mView.clone().applyMatrix4(camera.matrixWorld);
+  fx.tracer(muzzle, hit.point);
+  fx.muzzle(mView, muzzle);
+  fx.shell(mView);
+  audio.play('rifle_shot', {}, T());
+  audio.play('shell_tink', { delay: 0.32 }, T());
+  if (hit.drone) {
+    hud.hitMarker();
+  } else if (hit.kind !== 'none' && hit.normal) {
+    fx.sparks(hit.point, hit.normal, 12, 5);
+    fx.scorch(hit.point, hit.normal);
+    audio.play(hit.kind === 'metal' ? 'impact_metal' : 'impact_concrete', { at: hit.point, listener: listener(), gain: 0.8 }, T());
+  }
 };
+rifle.events.onReloadStart = () => audio.play('rifle_reload', {}, T());
+drones.events.onHit = (d, p) => {
+  fx.sparks(p || d.pos, null, 10, 6, [1, 0.85, 0.6]);
+  audio.play('enemy_hit', { at: d.pos, listener: listener() }, T());
+};
+const prevKill = drones.events.onKill;
+drones.events.onKill = (d) => {
+  prevKill?.(d);
+  fx.explosion(d.pos.clone(), d.mesh.userData.debrisMat || fx.shellMat);
+  audio.play('enemy_death', { at: d.pos, listener: listener() }, T());
+  audio.play('explosion', { at: d.pos, listener: listener() }, T());
+};
+drones.events.onShoot = (d, from) => audio.play('drone_shot', { at: from, listener: listener(), gain: 0.9 }, T());
+drones.events.onBoltHit = (b, kind, p) => {
+  if (kind === 'player') return;
+  fx.sparks(p, null, 8, 4, [1, 0.4, 0.15]);
+  audio.play(kind === 'metal' ? 'impact_metal' : 'impact_concrete', { at: p, listener: listener(), gain: 0.5 }, T());
+};
+drones.events.onWreckSmoke = (p) => fx.wreckSmoke(p);
+drones.events.onWreckLand = (p, onDeck) => { if (onDeck) { fx.sparks(p, new THREE.Vector3(0, 1, 0), 20, 5); audio.play('impact_metal', { at: p, listener: listener(), gain: 1.2, rate: 0.7 }, T()); } };
+player.onStep = (kind) => audio.play(kind === 'metal' ? 'footstep_metal' : 'footstep_concrete', {}, T());
 
 // ---------- input ----------
 const keys = {};
@@ -126,13 +152,14 @@ document.addEventListener('pointerlockchange', () => {
 });
 document.getElementById('screen').addEventListener('click', () => {
   if (MODE !== 'play') return;
-  if (game.state === 'start' || game.state === 'win' || game.state === 'lose') game.begin();
+  audio.start(); // Chrome allows sound only after this click
+  if (game.state === 'start' || game.state === 'win' || game.state === 'lose') { game.begin(); fx.clearScorches(); }
   paused = false;
   hud.hideScreen();
   canvas.requestPointerLock();
 });
 game.onStateChange = (s) => {
-  if (s === 'win' || s === 'lose') { document.exitPointerLock?.(); hud.showScreen(s); }
+  if (s === 'win' || s === 'lose') { document.exitPointerLock?.(); hud.showScreen(s); if (audio.ready) audio.silenceHums(); }
 };
 addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -159,12 +186,8 @@ function step(dt) {
     drones.update(dt, player);
     game.update(dt);
   }
-  for (let i = tracers.length - 1; i >= 0; i--) {
-    const t = tracers[i];
-    t.life -= dt;
-    t.m.material.opacity = Math.max(0, t.life / 0.06);
-    if (t.life <= 0) { scene.remove(t.m); t.m.geometry.dispose(); tracers.splice(i, 1); }
-  }
+  fx.update(dt);
+  if (!paused && game.state !== 'win' && game.state !== 'lose') audio.updateHums(drones.list, listener());
   hud.update(dt, player, rifle);
   view.update(dt, player, rifle);
   env.update(dt, camera);
@@ -191,4 +214,4 @@ if (MODE === 'play') {
 }
 
 // Handles for test scripts (autotest and trailer modes are added in step 6 / step 12).
-window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes, env, view, post };
+window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes, env, view, post, fx, audio };

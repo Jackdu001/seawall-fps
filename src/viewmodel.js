@@ -53,7 +53,7 @@ export class ViewModel {
   resize(aspect) { this.camera.aspect = aspect; this.camera.updateProjectionMatrix(); }
 
   // Muzzle position in view space (front tip of the rifle), for tracers and flashes.
-  muzzleView(out = new THREE.Vector3()) { return out.copy(this.rig.position).add(new THREE.Vector3(0, 0.03, -this.length * 0.5)); }
+  muzzleView(out = new THREE.Vector3()) { return out.copy(this.rig.position).add(new THREE.Vector3(0, 0.035, -this.length * 0.56)); }
 
   update(dt, player, rifle) {
     const speedK = Math.min(1, player.moveSpeed / 5.2) * (player.onGround ? 1 : 0.3);

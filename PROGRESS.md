@@ -72,7 +72,8 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 
 - Plan concern noted for later: step 14 check B (SSIM >= 0.97 per frame) may fail on grainy frames from yuv420p/CRF 18 even when frames are in order. If so, try CRF 14 to 16 before treating it as a real fault.
 
-### 2026-12-19, step 4: M3 feel pass (in progress, where to resume)
-- Written, not yet wired into the game: `src/audio.js` (Web Audio from `audio/pool`, starts on the play click, distance + pan, 3 rotor-hum loops on the nearest drones, ambience loop, `onPlay` hook for the step 12 sound log) and `src/fx.js` (tracers, muzzle flash sprite + lights, sparks, scorch decals, ejected heat shells, explosions with fire, smoke, debris and a light, wreck smoke).
-- Next: in `main.js` create `Fx` and `Audio`, call `audio.start()` on the play click, hook rifle/drone/player events (shot, reload, shell tink, footsteps, impacts, enemy hit/death, explosion, drone shot); in `drones.js` make killed drones fall as smoking wrecks instead of vanishing; then run `node tools/look.js` and `node tools/flow-test.js`, commit "M3: feel pass", then M4 (60 fps and bug pass).
-
+### 2026-12-19, step 4: M3 feel pass (wired in; checks still to finish)
+- `src/audio.js` and `src/fx.js` are now used by `main.js`: tracer, muzzle flash (sprite + lights), ejected heat shells, impact sparks + scorch decals + impact sounds, drone hit sparks + clang, kill = explosion (fire, smoke, sparks, debris, light) + death whine + explosion sound, killed drones fall as smoking wrecks (`drones.js` `updateWrecks`), footsteps by surface, reload sound, drone shot sounds, 3 rotor-hum loops, ambience loop. Audio starts on the play click.
+- Checked: `node tools/look.js` screenshots of firing, explosion and wreck look right, no console errors, about 8.5 ms per frame.
+- Last tweak (not yet re-checked when saved): muzzle flash drawn on top of the rifle, thicker tracers, wider logo patches.
+- Resume here: run `node tools/look.js <dir>` and `node tools/flow-test.js`, then play-test sound by hand (`npm run dev`), commit "M3: feel pass", then M4 (60 fps and bug pass: hums should go quiet while paused).

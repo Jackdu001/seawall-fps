@@ -37,7 +37,8 @@ export class Drones {
     this.makeMesh = makeMesh;
     this.list = [];
     this.bolts = [];
-    this.events = { onShoot: null, onBoltHit: null, onKill: null, onHit: null };
+    this.events = { onShoot: null, onBoltHit: null, onKill: null, onHit: null, onWreckSmoke: null, onWreckLand: null };
+    this.wrecks = [];
     this.boltGeo = new THREE.SphereGeometry(0.09, 8, 6); // visual only; hits use D.boltRadius
     this.boltMat = new THREE.MeshBasicMaterial({ color: 0xff3a14 });
     this.boltMat.color.multiplyScalar(3); // over-bright so bloom (M2) makes it glow
@@ -61,7 +62,8 @@ export class Drones {
   clear() {
     for (const d of this.list) this.scene.remove(d.mesh);
     for (const b of this.bolts) this.scene.remove(b.mesh);
-    this.list = []; this.bolts = [];
+    for (const w of this.wrecks) this.scene.remove(w.mesh);
+    this.list = []; this.bolts = []; this.wrecks = [];
   }
 
   // Pick a hover point at a comfortable distance from the player, inside the map, with some altitude.
@@ -112,7 +114,11 @@ export class Drones {
     if (d.health <= 0) {
       d.alive = false;
       this.events.onKill?.(d);
-      this.scene.remove(d.mesh); // M3 replaces this with an explosion and a falling wreck
+      // The wreck drops, tumbles, lands on the deck (or in the sea) and smokes.
+      d.mesh.userData.setFlash?.(false);
+      d.mesh.userData.setDead?.();
+      this.wrecks.push({ mesh: d.mesh, vel: d.vel.clone().multiplyScalar(0.5).add(new THREE.Vector3(0, 1.5, 0)),
+        spin: new THREE.Vector3(rng.range(-3, 3), rng.range(-2, 2), rng.range(-3, 3)), landed: false, smoke: 0, smokeLeft: 9 });
     }
   }
 
@@ -152,6 +158,30 @@ export class Drones {
       }
     }
     this.updateBolts(dt, player, eye);
+    this.updateWrecks(dt);
+  }
+
+  updateWrecks(dt) {
+    for (const w of this.wrecks) {
+      const m = w.mesh;
+      if (!w.landed) {
+        w.vel.y -= 16 * dt;
+        m.position.addScaledVector(w.vel, dt);
+        m.rotation.x += w.spin.x * dt; m.rotation.y += w.spin.y * dt; m.rotation.z += w.spin.z * dt;
+        const g = Math.max(this.level.groundAt(m.position.x, m.position.z, 0.6, m.position.y + 0.5), -2.6);
+        if (m.position.y <= g + 0.35) {
+          m.position.y = g + 0.35;
+          w.landed = true;
+          m.rotation.x = rng.range(-0.25, 0.25); m.rotation.z = rng.range(-0.4, 0.4);
+          this.events.onWreckLand?.(m.position, g > -2);
+          if (g <= -2) w.smokeLeft = 0; // sank in the sea
+        }
+      }
+      if (w.smokeLeft > 0) {
+        w.smokeLeft -= dt; w.smoke -= dt;
+        if (w.smoke <= 0) { w.smoke = 0.18; this.events.onWreckSmoke?.(m.position.clone().add(new THREE.Vector3(0, 0.4, 0))); }
+      }
+    }
   }
 
   fire(d, eye) {

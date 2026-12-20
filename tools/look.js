@@ -49,6 +49,28 @@ try {
   });
   await page.waitForTimeout(150);
   await page.screenshot({ path: `${outDir}/drone.png` });
+  // Feel checks: fire at a container (tracer, flash, sparks, scorch), then kill the drone (explosion).
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.player.pos.set(-14, 0, -8); g.player.yaw = 0; g.player.pitch = -0.05;
+    g.rifle.trigger = true;
+    for (let i = 0; i < 8; i++) g.step(1 / 60);
+    g.rifle.trigger = false;
+  });
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: `${outDir}/firing.png` });
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.player.pos.set(0, 0, -30); g.player.yaw = 0; g.player.pitch = 0.12;
+    const d = g.drones.alive[0];
+    d.pos.set(0.5, 3.0, -40); d.vel.set(0, 0, 0);
+    g.drones.damage(d, 999, d.pos.clone());
+    for (let i = 0; i < 12; i++) g.step(1 / 60);
+  });
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: `${outDir}/explosion.png` });
+  await page.evaluate(() => { const g = window.__game; for (let i = 0; i < 150; i++) g.step(1 / 60); });
+  await page.screenshot({ path: `${outDir}/wreck.png` });
   // Timing: render 120 frames and report the average frame time.
   const perf = await page.evaluate(async () => {
     const g = window.__game;

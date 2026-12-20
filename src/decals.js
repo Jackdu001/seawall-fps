@@ -128,7 +128,7 @@ export function containerCodes(scene, containers) {
     blue: new THREE.MeshStandardMaterial({ color: 0x1a2740, roughness: 0.55, metalness: 0.35, alphaMap: patchAlphaTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     rust: new THREE.MeshStandardMaterial({ color: 0x3e1c12, roughness: 0.55, metalness: 0.35, alphaMap: patchAlphaTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   };
-  const patchGeo = new THREE.PlaneGeometry(5.5, 1.95);
+  const patchGeo = new THREE.PlaneGeometry(6.0, 2.15);
   containers.forEach((p, i) => {
     const [, h, d] = p.size;
     const turned = Math.abs(Math.sin(p.rotY)) > 0.7;

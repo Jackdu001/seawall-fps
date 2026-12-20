@@ -205,6 +205,13 @@ export function makeDroneFactory(gltf, width = 2.4) {
     const base = body.map((m) => m.color.clone());
     g.userData.rotors = rotors;
     g.userData.setFlash = (on) => body.forEach((m, i) => (on ? m.color.setRGB(6, 6, 6) : m.color.copy(base[i])));
+    g.userData.setDead = () => {
+      rings.forEach((m) => { m.emissiveIntensity = 0; m.color.set(0x111111); });
+      eyes.forEach((m) => { m.emissiveIntensity = 0; });
+      body.forEach((m, i) => { m.color.copy(base[i]).multiplyScalar(0.25); m.emissiveIntensity = 0; });
+      g.userData.rotors = [];
+    };
+    g.userData.debrisMat = body[0];
     return g;
   };
 }

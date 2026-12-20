@@ -62,7 +62,8 @@ export class Fx {
     this.scorches = [];
     this.tracerMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.93, 0.62).multiplyScalar(5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
     // --- muzzle flash: a star sprite on the rifle (view scene) plus lights in both scenes
-    this.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTexture(), color: 0xffe0a0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    this.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTexture(), color: 0xffe0a0, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    this.flash.renderOrder = 10;
     this.flash.scale.setScalar(0.22);
     viewScene.add(this.flash);
     this.viewLight = new THREE.PointLight(0xffc070, 0, 2.5, 2);
@@ -82,16 +83,16 @@ export class Fx {
   // ---------------- shooting ----------------
   tracer(from, to) {
     const len = from.distanceTo(to);
-    const geo = new THREE.CylinderGeometry(0.014, 0.014, len, 6, 1, true);
+    const geo = new THREE.CylinderGeometry(0.022, 0.022, len, 6, 1, true);
     geo.rotateX(Math.PI / 2);
     const m = new THREE.Mesh(geo, this.tracerMat.clone());
     m.position.copy(from).lerp(to, 0.5);
     m.lookAt(to);
     this.scene.add(m);
-    let life = 0.07;
+    let life = 0.09;
     this.items.push((dt) => {
       life -= dt;
-      m.material.opacity = Math.max(0, life / 0.07);
+      m.material.opacity = Math.max(0, life / 0.09);
       if (life > 0) return true;
       this.scene.remove(m); geo.dispose(); m.material.dispose();
       return false;
