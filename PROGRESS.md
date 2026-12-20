@@ -1,4 +1,4 @@
-Step 14 of 15 IN PROGRESS: fixing the shot-checker's 2 MAJOR trailer problems; frames 900-1499 re-rendering (rerun `node tools/trailer-render.js` if it stops; it resumes). Then re-stitch, re-check, then step 15. Soundtrack levels already pass.
+Step 15 of 15 DONE: trailer.mp4 is finished (1080p, 60 fps, 25 s, with sound) and passes every check. It is in the project folder (243 MB, kept off GitHub: over the 100 MB file limit).
 
 # PROGRESS
 
@@ -298,3 +298,13 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 ### 2026-12-20, step 15 prep: soundtrack levels tuned (picture not attached yet)
 - First mix: effects -15.8 LUFS, music -25.8, mix -18.8 LUFS, peak -0.7 dBTP: mix too quiet and peak over -1. Two causes: the limiter's auto-level turned the whole mix down (now `level=0`), and the loudness measure skips near-silence, so the effects alone measure loud while the full mix (music and beds fill the gaps) measures quieter.
 - Now in `trailer/mix.js` defaults: music -9 dB, master +4 dB, limiter 0.75. Result: effects -15.8, music -22.8 (effects 7 LU above, need 6), mix -15.5 LUFS (need -16 to -12), true peak -1.6 dBTP (need <= -1).
+
+### 2026-12-20, step 14 (DONE): re-render and re-check
+- Frames 900-1499 re-rendered with the fixes (669 s, no console errors; sound log unchanged, 85 events). Re-stitched at crf 12. `node tools/trailer-check.js picture`: ALL PASS (lowest SSIM 0.975).
+- Shot-checker check C, second pass: **VERDICT PASS**. Title, smoke and timer fixes all confirmed. Optional MINOR notes left as they are: smoke still one soft smudge rather than clumpy; the wave-2 drones show only in the last half second of shot 6 and one overlaps the HUD corner; a crate drifts behind the shot-1 caption; shell casings look flat orange; the title sub-line is low contrast.
+
+### 2026-12-20, step 15 (DONE): sound attached and checked
+- `ffmpeg -i trailer_video.mp4 -i trailer_audio.wav -c:v copy -c:a aac -b:a 192k -ar 48000 -t 25 trailer.mp4` (picture not re-encoded).
+- `node tools/trailer-check.js sound`: **ALL PASS, 26 checks**. Log: counts as planned (21 shots, 21 shells, 1 reload, 1 kill, 2 explosion layers, 0 dropped by the cap), every category heard. File: 1920x1080, 60 fps, 1,500 frames, one audio stream, 25.000 s. Sync: the 5 loudest onsets (11.40, 12.10, 12.45, 13.50, 15.50 s) each sit 0 ms from a logged shot or explosion. Levels: effects 7.0 LU above the music, true peak -1.6 dBTP, mix -15.5 LUFS.
+- Loose frames deleted (1,500 PNGs, 3.85 GB). `node tools/trailer-render.js` remakes them in about 18 minutes if ever needed.
+- Kept locally (git-ignored): `trailer.mp4` (243 MB, the result), `trailer_video.mp4` (the checked silent picture), the three WAVs, `trailer_sound_events.json`, `trailer_check/` (SSIM log, 50 check frames, waveform picture).
