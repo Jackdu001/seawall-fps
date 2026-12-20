@@ -1,4 +1,4 @@
-Step 7 of 15 DONE (robot run, polish round 5: PASS 14 of 14). Next: step 8 shot-checker round 5 (round 5 is the plan's last polish round).
+Step 8 of 15 DONE (shot-checker round 5: VERDICT PASS; 2nd PASS in a row and the plan's 5th and last round, so the polish loop ends). Next: step 10, ask Jack "Keep polishing, or make the trailer?" (the trailer needs his own go-ahead).
 
 # PROGRESS
 
@@ -252,3 +252,9 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - `npm run shots`: **PASS, 14 of 14 checks**, loaded in 9 s, no console errors. Walk: 14 of 14 waypoints, 7 kills, 21 hits from 23 shots; drones fired 5 shots, 2 hits, 14 damage.
 - Frames: average 6.1 ms, median 4.3, 95% 8.4, 99% 12.5, worst 20.8. 3 frames over 16.7 ms, 0 over 33.3 ms. The puddle change did not slow the game down.
 - My look: `01` puddles darker with crisp edges (no longer snow-like), `03` rain rings visible in the puddles near the player.
+
+### 2026-12-20, step 8: shot-checker, round 5 (Sonnet, fresh)
+- **VERDICT PASS**: no BLOCKER or MAJOR. Report PASS 14 of 14, no errors. Puddles darker and crisper; ripple rings visible near the player and faint between puddles, not overdone. `06`: door open, amber bar, no locked message.
+- MINOR (`01`): the mid-distance puddles on the left are still a bit lighter than the deck, so they read more as stains than dark water (the others, in `03` to `06`, read as dark wet patches). Optional fix: fade the puddles' sky reflection with distance. Checked by me in `01`: true.
+- Not problems (checker): speckled puddle edges in `03`/`05` look like wet texture; faint rings in `06` are as intended.
+- Polish loop: round 4 and round 5 both PASS, and round 5 is the plan's limit, so the loop ends here.
