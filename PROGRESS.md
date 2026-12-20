@@ -1,12 +1,12 @@
-Step 3 of 15: get the assets. picks.html is open for Jack; waiting for his picks and the Sketchfab token.
+Step 3 of 15: get the assets. picks.html is open for Jack; waiting for his picks. Token works.
 
 # PROGRESS
 
 ## Where things stand
 - Step 1 (setup): DONE 2026-12-19.
-- Step 2 (Jack's two steps): WAITING on Jack.
+- Step 2 (Jack's two steps): DONE 2026-12-19.
+  - Sketchfab token: DONE. `node tools/sketchfab-token-check.js` signs in OK (32-character token; prints only the account name, never the token). `.env` stays git-ignored.
   - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
-  - Sketchfab token: `.env` exists with an empty `SKETCHFAB_TOKEN=` line for Jack to paste into.
 - Step 3 (assets): IN PROGRESS. picks.html built and opened in Jack's Chrome. Next: get his picks, download them plus filler props, textures, HDRI, full sound pool.
 
 ## Step list (15 steps, plan section 0)
@@ -15,8 +15,8 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | Step | What | Status |
 |---|---|---|
 | 1 | Setup | done |
-| 2 | Jack's two steps | waiting |
-| 3 | Get the assets | next |
+| 2 | Jack's two steps | done |
+| 3 | Get the assets | in progress |
 | 4 | Build the game (M1 to M4) | pending |
 | 5 | Run it | pending |
 | 6 | Write the test script | pending |
