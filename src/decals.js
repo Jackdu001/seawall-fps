@@ -125,10 +125,11 @@ function patchAlphaTexture() {
 export function containerCodes(scene, containers) {
   const codes = ['C-12', 'N-04', 'R/7', 'SW-07', 'K-31', '51', 'D-9', 'RL-2'];
   const patchMats = {
-    blue: new THREE.MeshStandardMaterial({ color: 0x1a2740, roughness: 0.55, metalness: 0.35, alphaMap: patchAlphaTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    rust: new THREE.MeshStandardMaterial({ color: 0x3e1c12, roughness: 0.55, metalness: 0.35, alphaMap: patchAlphaTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    blue: new THREE.MeshStandardMaterial({ color: 0x1a2740, roughness: 0.55, metalness: 0.35, alphaMap: patchAlphaTexture(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    rust: new THREE.MeshStandardMaterial({ color: 0x3e1c12, roughness: 0.55, metalness: 0.35, alphaMap: patchAlphaTexture(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   };
-  const patchGeo = new THREE.PlaneGeometry(6.0, 2.15);
+  // Faded touch-up paint just behind the code (the logo itself is now removed from the model's texture).
+  const patchGeo = new THREE.PlaneGeometry(3.4, 1.5);
   containers.forEach((p, i) => {
     const [, h, d] = p.size;
     const turned = Math.abs(Math.sin(p.rotY)) > 0.7;

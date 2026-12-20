@@ -85,9 +85,10 @@ export class Player {
     this.moveSpeed = moved / Math.max(dt, 1e-6);
     if (this.onGround && moved > 0.0005) {
       this.stepDist += moved;
-      this.bob += moved * 2.2;
-      const stride = inp.sprint ? 2.3 : 1.8;
+      const stride = inp.sprint ? 2.6 : 2.0;
       if (this.stepDist >= stride) { this.stepDist = 0; this.onStep?.(this.surface()); }
+      // Head bob follows the footsteps: one dip per step, lowest when the foot lands (Jack: bob was too fast).
+      this.bob = this.stepDist / stride;
     }
     this.updateCamera();
   }
@@ -138,7 +139,7 @@ export class Player {
   }
 
   updateCamera() {
-    const bobY = this.onGround ? Math.sin(this.bob * Math.PI) * 0.035 * Math.min(1, this.moveSpeed / P.walk) : 0;
+    const bobY = this.onGround ? -(1 + Math.cos(this.bob * Math.PI * 2)) * 0.5 * 0.04 * Math.min(1, this.moveSpeed / P.walk) : 0;
     this.camera.position.set(this.pos.x, this.pos.y + P.eye + bobY, this.pos.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }
