@@ -1,0 +1,13 @@
+{
+  "name": "Concrete Floor Worn 001",
+  "id": "concrete_floor_worn_001",
+  "authors": "Dimitrios Savva, Rico Cilliers",
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+  ]
+}

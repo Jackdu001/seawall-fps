@@ -1,0 +1,13 @@
+{
+  "name": "Metal Grate Rusty",
+  "id": "metal_grate_rusty",
+  "authors": "Rob Tuytel, Dimitrios Savva",
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/metal_grate_rusty",
+  "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+  ]
+}

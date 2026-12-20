@@ -1,0 +1,13 @@
+{
+  "name": "Rusty Metal 02",
+  "id": "rusty_metal_02",
+  "authors": "Rob Tuytel",
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/rusty_metal_02",
+  "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+  ]
+}

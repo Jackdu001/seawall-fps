@@ -1,0 +1,13 @@
+{
+  "name": "Painted Metal Shutter",
+  "id": "painted_metal_shutter",
+  "authors": "Dario Barresi, Rico Cilliers, Charlotte Baglioni",
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/painted_metal_shutter",
+  "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+  ]
+}

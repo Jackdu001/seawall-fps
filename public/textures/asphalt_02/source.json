@@ -1,0 +1,13 @@
+{
+  "name": "Asphalt 02",
+  "id": "asphalt_02",
+  "authors": "Rob Tuytel",
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/asphalt_02",
+  "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Metal Plate",
+  "id": "metal_plate",
+  "authors": "Rob Tuytel",
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/metal_plate",
+  "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+  ]
+}

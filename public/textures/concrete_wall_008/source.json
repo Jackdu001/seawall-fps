@@ -1,0 +1,13 @@
+{
+  "name": "Concrete Wall 008",
+  "id": "concrete_wall_008",
+  "authors": "Dario Barresi, Charlotte Baglioni",
+  "licence": "CC0",
+  "page": "https://polyhaven.com/a/concrete_wall_008",
+  "maps": [
+    "diff",
+    "nor_gl",
+    "rough",
+    "ao"
+  ]
+}
