@@ -1,4 +1,4 @@
-Step 6 of 15 DONE (write the test script). Next: step 7 of 15, robot play (`npm run shots`).
+Step 7 of 15 DONE (robot play). Next: step 8 of 15, check (shot-checker).
 
 # PROGRESS
 
@@ -11,6 +11,7 @@ Step 6 of 15 DONE (write the test script). Next: step 7 of 15, robot play (`npm 
 - Step 4 (build): DONE 2026-12-20. M1 gray box, M2 look pass, M3 feel pass and M4 speed + bug pass all done and tested (flow, pause, bob and stress tests PASS; Jack played and checked the sound and feel).
 - Step 5 (run it): DONE 2026-12-20. Vite serves the game, Chrome runs it on the RTX 4070, no console errors.
 - Step 6 (test script): DONE 2026-12-20. `?autotest=1` mode with 6 camera spots and a walk-and-shoot route; `npm run shots` writes screenshots and a report to `shots/`.
+- Step 7 (robot play): DONE 2026-12-20. `npm run shots` ran clean except one known FAIL (a drone flies through the uplink building); shots ready for step 8.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -23,7 +24,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 4 | Build the game (M1 to M4) | done |
 | 5 | Run it | done |
 | 6 | Write the test script | done |
-| 7 | Robot play | pending |
+| 7 | Robot play | done |
 | 8 | Check (shot-checker) | pending |
 | 9 | Fix | pending |
 | 10 | Stop and ask | pending |
@@ -113,3 +114,10 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Dry runs (2): load 9.2 s on the RTX 4070, no console errors, route walked to the end (14 of 14 waypoints, never stuck, never inside a box), wave 1 cleared, wave 2 started, 9 kills, 27 hits from 28 shots. Frame times on the route: average 6.6 and 8.3 ms, 95% 8.5 and 12.6 ms, worst 58 ms (2 to 4 frames over 33 ms per run).
 - Test bugs fixed during the dry run: the "inside a box" check flagged the player stepping up the stairs (a step edge is meant to be touched; now boxes no taller than a step are skipped); smoke from the explosion spot drifted into the next shot (spots now let old effects burn out).
 - Real problem the robot found (for step 9, not fixed yet): a wave-2 drone flew through the uplink building (inside `uplink_lintel` at 34.4 s). Drones don't collide with anything; the wave-2 spawn behind the building (0, 16, -135) sends them through it. `npm run shots` reports it as a FAIL.
+
+### 2026-12-20, step 7: robot play (DONE)
+- `npm run shots` (round 1, 2026-12-20 06:30 UTC): loaded in 8.9 s on the RTX 4070; 6 screenshots `shots/01_dock_overview.png` to `06_uplink_door.png`; `errors.log`: none.
+- Checks: 13 of 14 PASS. FAIL: drones never inside a solid box (drone 4 in `uplink_lintel` at 34.4 s), the known step 9 problem.
+- Walk: all 14 waypoints in 56.6 s, never stuck, never inside a box, wave 1 cleared at 8.4 s, wave 2 at 31.3 s, 9 kills (27 hits from 28 shots), drones fired 4 shots (1 hit, 7 damage). The same seed gives the same walk every run.
+- Frame times on the route (8,127 frames): average 6.94 ms, median 8.3, 95% 8.7, 99% 12.6, worst 20.9; 8 frames over 16.7 ms, none over 33.3. The unexplained 10x slowdown from M4 did not show up (GPU was at 31% from something else just before the run, so not sure it is gone for good).
+- My own look at the shots: dusk blue, fog, rain, cranes, wet deck, stencil codes, HUD and rifle glow all present. Left for the shot-checker to judge with fresh eyes (step 8); not changed here.
