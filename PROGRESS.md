@@ -13,7 +13,11 @@ Step 15 of 15 DONE: trailer.mp4 is finished (1080p, 60 fps, 25 s, with sound) an
 - Step 6 (test script): DONE 2026-12-20. `?autotest=1` mode with 6 camera spots and a walk-and-shoot route; `npm run shots` writes screenshots and a report to `shots/`.
 - Step 7 (robot play): DONE 2026-12-20. `npm run shots` ran clean except one known FAIL (a drone flies through the uplink building); shots ready for step 8.
 - Step 8 (check): DONE 2026-12-20. Shot-checker round 1: VERDICT FIX, 3 MAJOR problems, all confirmed by me; added to the step 9 list below.
-- Step 9 (fix): round 1 DONE 2026-12-20. All 5 items below fixed and tested; robot run round 2 passes every check. Before/after pictures sent to Jack. Next: shot-checker round 2 on the new `shots/`.
+- Step 9 (fix): round 1 DONE 2026-12-20. All 5 items below fixed and tested; robot run round 2 passes every check. Before/after pictures sent to Jack.
+- Steps 7-9 polish loop: 5 rounds DONE 2026-12-20. Rounds 4 and 5 both shot-checker PASS (2 in a row), loop ended.
+- Step 10 (polish or trailer?): DONE 2026-12-20. Jack chose the trailer.
+- Steps 11-15 (trailer): DONE 2026-12-20. `trailer.mp4` (25 s, 1080p, 60 fps, with sound) passes every picture and sound check. Local only (243 MB, over GitHub's 100 MB limit); all the code that makes it is pushed.
+- Nothing left to do. Optional: a small phone copy, and the shot-checker's minor notes in the step 14 log.
 
 ## To fix in step 9 (all before any trailer work): all 5 FIXED in round 1, see the log
 1. Drone flies through the uplink building (found by the robot in step 6/7; `npm run shots` FAIL).
