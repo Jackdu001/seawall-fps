@@ -1,4 +1,4 @@
-Step 9 of 15 DONE (fix round 2: all 5 minor items fixed, at Jack's request). Next: round 3, step 7 `npm run shots`, then step 8 with the shot-checker (now on Sonnet 5.5); one more PASS round ends the loop.
+Step 7 of 15 DONE (round 3 robot play: 14 of 14 checks PASS). Next: step 8, the shot-checker round 3 (Sonnet 5.5) on the new `shots/`; a PASS ends the loop (2 in a row) and leads to step 10.
 
 # PROGRESS
 
@@ -33,7 +33,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 4 | Build the game (M1 to M4) | done |
 | 5 | Run it | done |
 | 6 | Write the test script | done |
-| 7 | Robot play | done (round 2: PASS) |
+| 7 | Robot play | done (round 2: PASS, round 3: PASS) |
 | 8 | Check (shot-checker) | done (round 1: FIX, round 2: PASS) |
 | 9 | Fix | round 1 done (5 of 5 fixed); round 2 done (5 minor fixed) |
 | 10 | Stop and ask | pending |
@@ -188,3 +188,8 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - **Crane behind the top-left text** (Jack: "Fix them now", before round 3). Fix (`src/style.css`): a soft dark wash fades out from the top-left corner behind the text, plus a stronger text shadow. Subtle: no visible box.
 - **Rifle mostly dark blue.** Cause: the model's light-grey plates reflect the blue dusk. Fix (`src/viewmodel.js`, shader tweak): light grey texels are tinted orange-red and made less metallic, so the plates and trim read orange-red. The model's green glowing lines and scope dots now show as cyan. Tried a longer cyan strip on the near side: first it washed the gun out with glow, then it floated beside the gun (the model is not centred), so the strip stays where it was.
 - Checks: `tools/spots.js` before/after pictures (`shots_quick/rifle4/`, local only), no console errors. `node tools/flow-test.js` PASS. `npx vite build` OK.
+### 2026-12-20, step 7: robot play, round 3
+- `npm run shots` with all round-2 fixes: **PASS, 14 of 14 checks**, loaded in 9.5 s, no console errors. Walk: 14 of 14 waypoints in 56.6 s, 8 kills, 25 hits from 25 shots; drones fired 3 shots, 1 hit, 7 damage.
+- Frames: average 8.75 ms, median 8.3, 95% 16.6, worst 29.2. **268 frames over 16.7 ms** (round 2: 6), 0 over 33.3 ms. Still inside the plan's budget, but close.
+- Cause check: the GPU was 9 to 60% busy with nothing of ours running (other apps, maybe the game tab on 5173). A second run of the same code: 207 over. The code from before fix round 2 (`9619f8a`), run right after: 303 over, 3 over 33.3 ms. So the slow frames come from the machine being busier, not from the round-2 changes. The median 8.3 ms means a missed frame here is still 60 fps.
+- `shots/` holds the first round-3 run (current code), restored after the comparison runs.
