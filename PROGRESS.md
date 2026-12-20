@@ -1,4 +1,4 @@
-Step 12 of 15 DONE (1,500 frames rendered, sound log saved). Next: step 13 `node trailer/mix.js`, then step 14 stitch + picture checks, step 15 sound.
+Step 13 of 15 DONE (soundtrack mixed: trailer_audio.wav, exactly 25 s). Next: step 14, stitch trailer_video.mp4 and run the picture checks, then step 15.
 
 # PROGRESS
 
@@ -279,3 +279,7 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 ### 2026-12-20, step 12 (DONE): frames rendered
 - `node tools/trailer-render.js`: 1,500 PNGs in `trailer_frames/` (3.6 GB, git-ignored), 1,107 s on the RTX 4070, no console errors.
 - Sound log `trailer_sound_events.json`: 85 events. rifle_shot 21, shell_tink 21, rifle_reload 1, enemy_death 1, explosion 2 (all as planned), enemy_hit 21, drone_shot 6, footstep_metal 5, footstep_concrete 3, impact_metal 2, impact_concrete 2 (every pool category heard).
+
+### 2026-12-20, step 13 (DONE): soundtrack mixed
+- `node trailer/mix.js`: 85 events, 0 dropped by the cap. `trailer_sfx.wav`, `trailer_music.wav`, `trailer_audio.wav`, each exactly 25.000 s, 48 kHz stereo.
+- Three FFmpeg problems fixed on the way: this FFmpeg (8) no longer has `-filter_complex_script` (now `-/filter_complex <file>`); the plan's one-input-per-file + `asplit` graph stalled for good at about 19 s of output (twice), so each event now has its own input (same mix); endless `-stream_loop` inputs stalled the full mix near the end, so the ambience and music (both longer than 25 s) are read once and the 5 s rotor hum loops inside the graph (`aloop`); padding is `apad=whole_dur=25` plus `-t 25`.
