@@ -13,6 +13,11 @@ Step 7 of 15 DONE (robot play). Next: step 8 of 15, check (shot-checker).
 - Step 6 (test script): DONE 2026-12-20. `?autotest=1` mode with 6 camera spots and a walk-and-shoot route; `npm run shots` writes screenshots and a report to `shots/`.
 - Step 7 (robot play): DONE 2026-12-20. `npm run shots` ran clean except one known FAIL (a drone flies through the uplink building); shots ready for step 8.
 
+## To fix in step 9 (all before any trailer work)
+1. Drone flies through the uplink building (found by the robot in step 6/7; `npm run shots` FAIL).
+2. Jack (2026-12-20, voice): walking UP the stairs feels very glitchy. Walking on the deck or on the walkway is fine. Likely cause: each stair step lifts the camera 0.3 m in one frame (the player snaps up a step), so the view jerks 8 times on the way up. Plan: smooth the camera height over a short time when stepping up, and check it with a stair test that measures the camera's height jumps per frame.
+3. Jack (2026-12-20, voice): the whole screen is too foggy and too rainy; it makes it feel glitchy. He wants to see further and smoother, with the lights reading better. Plan: thinner fog, fewer and fainter rain streaks, less mist, while keeping the blue-dusk mood (plan section 2 asks for thick fog that hides the far end, so dial it down rather than remove it). Show Jack before/after screenshots.
+
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
 
