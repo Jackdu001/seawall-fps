@@ -1,4 +1,4 @@
-Step 7 of 15 DONE (round 2 robot play: 14 of 14 checks PASS, with the first-fix fog). Next: step 8, the shot-checker round 2 on the new `shots/`, per the M5 loop.
+Step 8 of 15 DONE (shot-checker round 2: PASS, no MAJOR problems, 5 MINOR). Next: ask Jack whether to fix the MINOR items (step 9) before round 3; the loop needs 2 PASS rounds in a row before step 10.
 
 # PROGRESS
 
@@ -34,7 +34,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 5 | Run it | done |
 | 6 | Write the test script | done |
 | 7 | Robot play | done (round 2: PASS) |
-| 8 | Check (shot-checker) | done (round 1: FIX) |
+| 8 | Check (shot-checker) | done (round 1: FIX, round 2: PASS) |
 | 9 | Fix | round 1 done (5 of 5 fixed) |
 | 10 | Stop and ask | pending |
 | 11 | Jack's go-ahead | pending |
@@ -168,4 +168,13 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - 6 screenshots in `shots/` (local only) for step 8.
 ### 2026-12-20, shot-checker model
 - Jack (voice, during step 8 round 2): "from starting next round, the sub-agent for the shot checker sub-agent should use Sonnet instead." `.claude/agents/shot-checker.md` now says `model: sonnet` (was `inherit`, which meant Opus 5.5). Round 2 was already running on Opus; round 3 on uses Sonnet 5.5. I still check its findings against the pictures myself.
-
+### 2026-12-20, step 8: shot-checker, round 2
+- Fresh shot-checker (still on Opus 5.5; switched to Sonnet from round 3). **VERDICT: PASS.** No MAJOR problems: drones red with orange glowing rims, no clipping, small muzzle flash, light rain, and the far end still fades with Jack's fog.
+- Frame times: 6 spikes over 16.7 ms (worst 20.9), counted as something to watch, not a failure.
+- MINOR (I checked 05 and 06 myself: 1, 2 and 3 are really there):
+  1. The "N-04" deck stencil is smeared or doubled (reads like "N-0B4E") in 03, 04, 05. Likely two overlapping decals or z-fighting.
+  2. The uplink door opening barely reads (same dark tone as the wall), and a dark oval blob sits on the lit deck right of ">>> UPLINK" (06).
+  3. The tracer beam starts about 100 px short of the rifle's muzzle, with a hard square end (03, 05).
+  4. Crane parts sit behind the top-left HUD text (03, 04); still readable.
+  5. The rifle reads mostly dark blue; little orange-red, small cyan strip. Also no clear dark smoke in the 04 explosion (not sure; could be capture timing).
+- M5 loop: round 1 FIX, round 2 PASS. One more PASS round in a row is needed before step 10.
