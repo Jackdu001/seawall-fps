@@ -60,7 +60,26 @@ export class Fx {
     this.scorchTex = radialTexture([[0, 'rgba(10,8,6,0.95)'], [0.45, 'rgba(15,12,10,0.7)'], [1, 'rgba(20,18,16,0)']]);
     this.scorchGeo = new THREE.PlaneGeometry(0.42, 0.42);
     this.scorches = [];
-    this.tracerMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.93, 0.62).multiplyScalar(5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    // M4: effects reuse a fixed set of objects made here. Making and throwing away a material per shot
+    // also threw away its compiled shader, so the next shot had to compile it again (a hitch per shot).
+    const tracerMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.93, 0.62).multiplyScalar(5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const tracerGeo = new THREE.CylinderGeometry(0.022, 0.022, 1, 6, 1, true).rotateX(Math.PI / 2); // length 1, scaled per shot
+    this.tracers = Array.from({ length: 8 }, () => {
+      const m = new THREE.Mesh(tracerGeo, tracerMat.clone());
+      m.visible = false; m.frustumCulled = false; m.userData.life = 0;
+      scene.add(m);
+      return m;
+    });
+    this.scorchMat = new THREE.MeshBasicMaterial({ map: this.scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    this.debrisGeo = new THREE.BoxGeometry(1, 1, 1); // scaled per piece
+    // Fire/smoke sprites: a pool, each with its own material (opacity differs per puff).
+    this.puffs = Array.from({ length: 220 }, () => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.smokeTex, transparent: true, depthWrite: false, opacity: 0, fog: true }));
+      sp.visible = false; sp.userData.busy = false;
+      scene.add(sp);
+      return sp;
+    });
+    this.puffNext = 0;
     // --- muzzle flash: a star sprite on the rifle (view scene) plus lights in both scenes
     this.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTexture(), color: 0xffe0a0, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     this.flash.renderOrder = 10;
@@ -82,21 +101,14 @@ export class Fx {
 
   // ---------------- shooting ----------------
   tracer(from, to) {
-    const len = from.distanceTo(to);
-    const geo = new THREE.CylinderGeometry(0.022, 0.022, len, 6, 1, true);
-    geo.rotateX(Math.PI / 2);
-    const m = new THREE.Mesh(geo, this.tracerMat.clone());
+    // Use a free tracer, or the one closest to fading out.
+    const m = this.tracers.reduce((a, b) => (b.userData.life < a.userData.life ? b : a));
     m.position.copy(from).lerp(to, 0.5);
+    m.scale.set(1, 1, Math.max(0.01, from.distanceTo(to)));
     m.lookAt(to);
-    this.scene.add(m);
-    let life = 0.09;
-    this.items.push((dt) => {
-      life -= dt;
-      m.material.opacity = Math.max(0, life / 0.09);
-      if (life > 0) return true;
-      this.scene.remove(m); geo.dispose(); m.material.dispose();
-      return false;
-    });
+    m.userData.life = 0.09;
+    m.material.opacity = 1;
+    m.visible = true;
   }
 
   muzzle(viewPos, worldPos) {
@@ -143,7 +155,7 @@ export class Fx {
   scorch(p, normal) {
     let m = this.scorches.length >= 48 ? this.scorches.shift() : null;
     if (!m) {
-      m = new THREE.Mesh(this.scorchGeo, new THREE.MeshBasicMaterial({ map: this.scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      m = new THREE.Mesh(this.scorchGeo, this.scorchMat);
       this.scene.add(m);
     }
     m.position.copy(p).addScaledVector(normal, 0.01);
@@ -166,7 +178,8 @@ export class Fx {
     for (let i = 0; i < 9; i++) this.puff(p, 'smoke', rr(1.6, 3.0), rr(2.5, 5), new THREE.Vector3(rr(-1, 1), rr(1.2, 2.6), rr(-1, 1)), 0.12 + i * 0.05);
     // spinning debris
     for (let i = 0; i < 9; i++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(rr(0.08, 0.3), rr(0.04, 0.12), rr(0.08, 0.25)), i % 3 ? debrisMat : this.shellMat);
+      const m = new THREE.Mesh(this.debrisGeo, i % 3 ? debrisMat : this.shellMat);
+      m.scale.set(rr(0.08, 0.3), rr(0.04, 0.12), rr(0.08, 0.25));
       m.position.copy(p);
       m.castShadow = true;
       const v = new THREE.Vector3(rr(-7, 7), rr(3, 9), rr(-7, 7));
@@ -186,7 +199,7 @@ export class Fx {
           }
         }
         if (life > 0) return true;
-        this.scene.remove(m); m.geometry.dispose();
+        this.scene.remove(m);
         return false;
       });
     }
@@ -195,15 +208,28 @@ export class Fx {
   // A fire or smoke sprite that grows and fades. delay in seconds.
   puff(p, kind, life0, size, vel, delay = 0) {
     const fire = kind === 'fire';
-    const mat = new THREE.SpriteMaterial({ map: fire ? this.fireTex : this.smokeTex, color: fire ? 0xffffff : 0x26282c, transparent: true, depthWrite: false, blending: fire ? THREE.AdditiveBlending : THREE.NormalBlending, opacity: 0, fog: true });
-    mat.rotation = R() * Math.PI * 2;
+    // Take a free sprite from the pool (if all are busy, the oldest one is taken over).
+    let s = null;
+    for (let n = 0; n < this.puffs.length && !s; n++) {
+      const c = this.puffs[this.puffNext]; this.puffNext = (this.puffNext + 1) % this.puffs.length;
+      if (!c.userData.busy) s = c;
+    }
+    if (!s) { s = this.puffs[this.puffNext]; this.puffNext = (this.puffNext + 1) % this.puffs.length; }
+    const token = (s.userData.token = (s.userData.token || 0) + 1);
+    s.userData.busy = true;
+    const mat = s.material;
+    mat.map = fire ? this.fireTex : this.smokeTex;
+    mat.blending = fire ? THREE.AdditiveBlending : THREE.NormalBlending;
+    mat.color.set(fire ? 0xffffff : 0x26282c);
     if (fire) mat.color.multiplyScalar(3);
-    const s = new THREE.Sprite(mat);
+    mat.rotation = R() * Math.PI * 2;
+    mat.opacity = 0;
     s.position.copy(p);
     s.scale.setScalar(size * 0.3);
-    this.scene.add(s);
+    s.visible = true;
     let t = -delay;
     this.items.push((dt) => {
+      if (s.userData.token !== token) return false; // the sprite was taken over by a newer puff
       t += dt;
       if (t < 0) return true;
       const k = t / life0;
@@ -213,7 +239,7 @@ export class Fx {
       mat.opacity = fire ? Math.max(0, 1 - k) : Math.min(1, k * 5) * Math.max(0, 1 - k) * 0.85;
       mat.rotation += dt * 0.3;
       if (k < 1) return true;
-      this.scene.remove(s); mat.dispose();
+      s.visible = false; s.userData.busy = false;
       return false;
     });
   }
@@ -245,6 +271,44 @@ export class Fx {
     }
     this.sparkPts.geometry.attributes.position.needsUpdate = true;
     this.sparkPts.geometry.attributes.color.needsUpdate = true;
+    for (const m of this.tracers) {
+      if (!m.visible) continue;
+      m.userData.life -= dt;
+      m.material.opacity = Math.max(0, m.userData.life / 0.09);
+      if (m.userData.life <= 0) m.visible = false;
+    }
     this.items = this.items.filter((fn) => fn(dt));
+  }
+
+  // Compile and draw every effect once before play starts (called once after loading, behind the
+  // start screen), so the first shot, explosion or smoke puff does not stall a frame. On Windows,
+  // Chrome finishes some shader work only on the first real draw, so compiling alone is not enough.
+  prewarm(renderer, camera, viewCamera, drawFrame) {
+    const ahead = new THREE.Vector3(0, 0, -4).applyMatrix4(camera.matrixWorld);
+    const shown = [...this.tracers, ...this.puffs.slice(0, 2)];
+    shown.forEach((o) => { o.visible = true; o.position.copy(ahead); });
+    this.tracers.forEach((m) => { m.material.opacity = 0.01; });
+    const fireOne = this.puffs[0];
+    fireOne.material.map = this.fireTex; fireOne.material.blending = THREE.AdditiveBlending; fireOne.material.opacity = 0.01;
+    this.puffs[1].material.opacity = 0.01;
+    const tmp = [new THREE.Mesh(this.scorchGeo, this.scorchMat), new THREE.Mesh(this.debrisGeo, this.shellMat), new THREE.Mesh(this.shellGeo, this.shellMat)];
+    tmp.forEach((m) => { m.position.copy(ahead); m.scale.setScalar(0.01); this.scene.add(m); });
+    const viewShell = new THREE.Mesh(this.shellGeo, this.shellMat); // shells fly in the rifle's own scene (other lights)
+    viewShell.position.set(0, 0, -1);
+    this.view.add(viewShell);
+    this.flash.material.opacity = 0.01;
+    this.sparks(ahead, null, 4, 0.1);
+    renderer.compile(this.scene, camera);
+    renderer.compile(this.view, viewCamera);
+    drawFrame();
+    tmp.forEach((m) => this.scene.remove(m));
+    this.view.remove(viewShell);
+    this.flash.material.opacity = 0;
+    fireOne.material.map = this.smokeTex; fireOne.material.blending = THREE.NormalBlending;
+    [...this.tracers, ...this.puffs].forEach((o) => { o.visible = false; o.material.opacity = 0; });
+    this.sp.life.fill(0); for (let i = 0; i < this.N; i++) this.sp.pos[i * 3 + 1] = -1000;
+    this.sp.col.fill(0); this.sp.next = 0;
+    this.sparkPts.geometry.attributes.position.needsUpdate = true;
+    this.sparkPts.geometry.attributes.color.needsUpdate = true;
   }
 }

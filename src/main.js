@@ -82,6 +82,32 @@ hud.el('prompt').textContent = 'Click to play';
 
 // ---------- feel: effects and sound (M3) ----------
 const fx = new Fx(scene, view.scene, level);
+// M4: compile every shader now, while the start screen shows, instead of mid-game (first shot,
+// first explosion, first drone). A throwaway drone is added just for this, then removed.
+{
+  const readyText = hud.el('prompt').textContent;
+  hud.el('prompt').textContent = 'Getting ready...';
+  const warmDrone = drones.makeMesh();
+  camera.updateMatrixWorld();
+  warmDrone.position.set(0, 0, -8).applyMatrix4(camera.matrixWorld); // drawn for one hidden frame only
+  scene.add(warmDrone);
+  // Upload every texture to the graphics card now; otherwise each uploads the first time it comes
+  // into view, which stalls that frame.
+  const seen = new Set();
+  for (const root of [scene, view.scene]) root.traverse((o) => {
+    for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) {
+      if (v && v.isTexture && !seen.has(v)) { seen.add(v); renderer.initTexture(v); }
+    }
+  });
+  if (scene.environment) renderer.initTexture(scene.environment);
+  // Compile in parallel (the browser can build several shaders at once), then draw the effects once.
+  const tw = performance.now();
+  await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(view.scene, view.camera)]);
+  fx.prewarm(renderer, camera, view.camera, () => post.render(0));
+  console.log(`[warm-up] ${Math.round(performance.now() - tw)} ms`);
+  scene.remove(warmDrone);
+  hud.el('prompt').textContent = readyText;
+}
 const audio = new Audio();
 const listener = () => ({ pos: camera.position, yaw: player.yaw });
 const T = () => game.time;
@@ -158,7 +184,12 @@ document.getElementById('screen').addEventListener('click', () => {
   if (game.state === 'start' || game.state === 'win' || game.state === 'lose') { game.begin(); fx.clearScorches(); }
   paused = false;
   hud.hideScreen();
-  canvas.requestPointerLock();
+  canvas.requestPointerLock()?.catch?.(() => {}); // a refusal is handled by pointerlockerror
+});
+// Chrome refuses to capture the mouse for about a second after Esc. If that happens on "Click to resume",
+// stay paused instead of running the game with no mouse control.
+document.addEventListener('pointerlockerror', () => {
+  if (game.state === 'wave1' || game.state === 'reach' || game.state === 'wave2') { paused = true; hud.showScreen('paused'); }
 });
 game.onStateChange = (s) => {
   if (s === 'win' || s === 'lose') { document.exitPointerLock?.(); hud.showScreen(s); if (audio.ready) audio.silenceHums(); }
@@ -176,7 +207,7 @@ const gl = renderer.getContext();
 const dbg = gl.getExtension('WEBGL_debug_renderer_info');
 const gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown';
 console.log('[GPU]', gpu);
-let showDebug = false, paused = false;
+let showDebug = false, paused = false, humsQuiet = false;
 const frameTimes = [];
 
 // ---------- main loop ----------
@@ -188,8 +219,9 @@ function step(dt) {
     drones.update(dt, player);
     game.update(dt);
   }
-  fx.update(dt);
-  if (!paused && game.state !== 'win' && game.state !== 'lose') audio.updateHums(drones.list, listener());
+  if (!paused) fx.update(dt); // effects freeze with the game when paused
+  if (paused) { if (audio.ready && !humsQuiet) { audio.silenceHums(); humsQuiet = true; } } // M4: hum went on while paused
+  else if (game.state !== 'win' && game.state !== 'lose') { audio.updateHums(drones.list, listener()); humsQuiet = false; }
   hud.update(dt, player, rifle);
   view.update(dt, player, rifle);
   env.update(dt, camera);
@@ -199,8 +231,10 @@ function step(dt) {
 
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  frameTimes.push(now - last);
+  // Clamp to 0..0.05 s. After a long pause (like the shader warm-up) Chrome can hand the first frame a
+  // timestamp from before 'last', and a negative step ran timers backwards (M4 bug: stuck glare at start).
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  frameTimes.push(Math.max(0, now - last));
   if (frameTimes.length > 120) frameTimes.shift();
   last = now;
   step(dt);

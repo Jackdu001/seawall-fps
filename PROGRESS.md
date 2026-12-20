@@ -1,4 +1,4 @@
-Step 4 of 15: build the game. M1 (gray box), M2 (look pass) and M3 (feel pass) DONE; M4 (speed and bug pass) in progress.
+Step 4 of 15 DONE (build the game: M1 to M4). Next: step 5 of 15, run it.
 
 # PROGRESS
 
@@ -8,7 +8,7 @@ Step 4 of 15: build the game. M1 (gray box), M2 (look pass) and M3 (feel pass) D
   - Sketchfab token: DONE. `node tools/sketchfab-token-check.js` signs in OK (32-character token; prints only the account name, never the token). `.env` stays git-ignored.
   - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
 - Step 3 (assets): DONE 2026-12-19. Jack's picks: rifle 1, drone 1 (Buster Drone), crane 1, radar 3, container 3, uplink 1, music 3. Everything downloaded, pool check PASS, all credited.
-- Step 4 (build): M1 gray box, M2 look pass and M3 feel pass DONE and tested (`node tools/flow-test.js`: all PASS; Jack played and checked the sound). Next: M4 speed and bug pass.
+- Step 4 (build): DONE 2026-12-20. M1 gray box, M2 look pass, M3 feel pass and M4 speed + bug pass all done and tested (flow, pause, bob and stress tests PASS; Jack played and checked the sound and feel).
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -18,7 +18,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 1 | Setup | done |
 | 2 | Jack's two steps | done |
 | 3 | Get the assets | done |
-| 4 | Build the game (M1 to M4) | in progress |
+| 4 | Build the game (M1 to M4) | done |
 | 5 | Run it | pending |
 | 6 | Write the test script | pending |
 | 7 | Robot play | pending |
@@ -81,3 +81,15 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
   - Head bob too fast (5.5 swings a second, out of step with the footsteps): now one dip per footstep, 2.5 a second at walking pace. `tools/bob-test.js` measures it.
   - Paint patches behind the container codes looked like stickers: now smaller and half see-through.
 - Checks: `node tools/look.js` (no console errors, about 7 to 9 ms per frame on the RTX 4070), `node tools/flow-test.js` all PASS.
+
+### 2026-12-20, step 4: M4 speed + bug pass (DONE)
+- Bugs fixed:
+  - Drone hum kept playing while paused: now fades out on pause and returns on resume. Effects (sparks, smoke) also freeze while paused.
+  - Clicking "resume" within about a second of Esc: Chrome refuses to capture the mouse then, and the game used to unpause with no mouse control. Now it stays on the pause screen (`pointerlockerror`), and the refusal no longer logs a console error.
+  - Negative time step: after a long pause (e.g. loading), Chrome can give the first frame a timestamp from before the last one; a negative step ran timers backwards and left the muzzle-flash and explosion lights stuck on (orange glare at the start). The step is now clamped to 0 to 0.05 s.
+- Speed (stutter) fixes:
+  - Effects made and threw away a new material per shot / puff, which also threw away the compiled shader, so the next shot recompiled it (a hitch on every shot). Tracers, smoke/fire puffs, scorch marks and debris now reuse objects made once.
+  - Warm-up at load ("Getting ready..." on the start screen): every texture is uploaded and every shader compiled and drawn once before play. Before, the old build showed "Click to play" at 1.7 s but then froze about 5.5 s compiling; now it is ready and smooth at about 9 s.
+- New checks: `tools/pause-test.js` (click play, Esc, hum fades, clock stops, resume), `tools/stress-test.js` (frame times at the busiest moments: whole dock in view, non-stop firing, 4 explosions at once, sea view).
+- Results on the RTX 4070 at 1920x1080: average 6.6 to 7.3 ms per frame, 95th percentile 8.3 to 10.8 ms, first shot 7.8 ms (was 23), first explosion 8.9 ms (60 fps needs under 16.7). Before M4: 95th percentile 18 to 26 ms, worst frames up to 52 ms.
+- Not explained (not sure): in about 4 of 16 stress runs one scene suddenly ran 10x slower across the board (95th percentile 100 to 167 ms); the same scenes run at about 7 ms in all other runs, and nvidia-smi showed nothing else heavy afterwards. Likely outside contention (e.g. the game also open in Jack's Chrome tab at the same time), but not proven. Watch the frame times in step 7's robot runs.
