@@ -166,3 +166,6 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Walk: 14 of 14 waypoints in 56.6 s, 8 kills, 24 hits from 25 shots; drones fired 5 shots, 2 hits, 14 damage. No drone inside a box, none below 2 m.
 - Frames: average 6.86 ms, median 8.3, 95% 12.5, worst 20.9. 6 frames over 16.7 ms, 0 over 33.3 ms (the earlier round-2 run had 17 and 1). Within the plan's budget.
 - 6 screenshots in `shots/` (local only) for step 8.
+### 2026-12-20, shot-checker model
+- Jack (voice, during step 8 round 2): "from starting next round, the sub-agent for the shot checker sub-agent should use Sonnet instead." `.claude/agents/shot-checker.md` now says `model: sonnet` (was `inherit`, which meant Opus 5.5). Round 2 was already running on Opus; round 3 on uses Sonnet 5.5. I still check its findings against the pictures myself.
+

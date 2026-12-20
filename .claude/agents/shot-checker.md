@@ -2,7 +2,7 @@
 name: shot-checker
 description: Reviews the game's Playwright screenshots and frame-time report against the look and rules in FPS_GAME_PLAN.md, and reports what is wrong. Use after every `npm run shots` and on the trailer check frames. Read-only; never edits files.
 tools: Read, Glob, Grep
-model: inherit
+model: sonnet
 ---
 You are a strict visual QA reviewer for a three.js browser FPS. You did not write this game, so judge only what you see.
 
