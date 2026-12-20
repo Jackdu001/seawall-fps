@@ -1,4 +1,4 @@
-Step 4 of 15: build the game. M1 (gray box) and M2 (look pass) DONE; M3 (feel pass) in progress.
+Step 4 of 15: build the game. M1 (gray box), M2 (look pass) and M3 (feel pass) DONE; M4 (speed and bug pass) in progress.
 
 # PROGRESS
 
@@ -8,7 +8,7 @@ Step 4 of 15: build the game. M1 (gray box) and M2 (look pass) DONE; M3 (feel pa
   - Sketchfab token: DONE. `node tools/sketchfab-token-check.js` signs in OK (32-character token; prints only the account name, never the token). `.env` stays git-ignored.
   - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
 - Step 3 (assets): DONE 2026-12-19. Jack's picks: rifle 1, drone 1 (Buster Drone), crane 1, radar 3, container 3, uplink 1, music 3. Everything downloaded, pool check PASS, all credited.
-- Step 4 (build): M1 gray box and M2 look pass DONE and tested (`node tools/flow-test.js`: all PASS). Next: M3 feel pass.
+- Step 4 (build): M1 gray box, M2 look pass and M3 feel pass DONE and tested (`node tools/flow-test.js`: all PASS; Jack played and checked the sound). Next: M4 speed and bug pass.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -72,8 +72,12 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 
 - Plan concern noted for later: step 14 check B (SSIM >= 0.97 per frame) may fail on grainy frames from yuv420p/CRF 18 even when frames are in order. If so, try CRF 14 to 16 before treating it as a real fault.
 
-### 2026-12-19, step 4: M3 feel pass (wired in; checks still to finish)
-- `src/audio.js` and `src/fx.js` are now used by `main.js`: tracer, muzzle flash (sprite + lights), ejected heat shells, impact sparks + scorch decals + impact sounds, drone hit sparks + clang, kill = explosion (fire, smoke, sparks, debris, light) + death whine + explosion sound, killed drones fall as smoking wrecks (`drones.js` `updateWrecks`), footsteps by surface, reload sound, drone shot sounds, 3 rotor-hum loops, ambience loop. Audio starts on the play click.
-- Checked: `node tools/look.js` screenshots of firing, explosion and wreck look right, no console errors, about 8.5 ms per frame.
-- Last tweak (not yet re-checked when saved): muzzle flash drawn on top of the rifle, thicker tracers, wider logo patches.
-- Resume here: run `node tools/look.js <dir>` and `node tools/flow-test.js`, then play-test sound by hand (`npm run dev`), commit "M3: feel pass", then M4 (60 fps and bug pass: hums should go quiet while paused).
+### 2026-12-19/20, step 4: M3 feel pass (DONE 2026-12-20)
+- `src/audio.js` and `src/fx.js` used by `main.js`: tracer, muzzle flash (sprite + lights), ejected heat shells, impact sparks + scorch decals + impact sounds, drone hit sparks + clang, kill = explosion (fire, smoke, sparks, debris, light) + death whine + explosion sound, killed drones fall as smoking wrecks (`drones.js` `updateWrecks`), footsteps by surface, reload sound, drone shot sounds, 3 rotor-hum loops, ambience loop. Audio starts on the play click.
+- Jack's hand test (2026-12-20): ambience, rifle, reload, shell tink, drone hum, drone shots, hit clang, footsteps all good. He found 4 problems, all fixed and re-checked by him:
+  - Containers were see-through: the model file marks its materials as see-through (glTF BLEND), and three.js then stops them hiding what is behind. `props.js` `makeSolid()` makes them solid with alpha as a cut-out (also a crane "Decor" part).
+  - Container logo: it is a see-through sticker layer in the model, also on the ends, so decal patches could not hide it. `tools/scrub-container-logo.js` makes the logo areas fully see-through in the model's texture (done once, file marked so a re-run does nothing). Credited in CREDITS.md. Gotcha: editing that texture in a browser canvas wipes the colour of see-through pixels, so it is done with sharp in Node.
+  - Explosion too quiet: it faded too much with distance (drones die 10 to 24 m away). Explosions now fade far less, are louder, and have a deeper slowed-down second layer.
+  - Head bob too fast (5.5 swings a second, out of step with the footsteps): now one dip per footstep, 2.5 a second at walking pace. `tools/bob-test.js` measures it.
+  - Paint patches behind the container codes looked like stickers: now smaller and half see-through.
+- Checks: `node tools/look.js` (no console errors, about 7 to 9 ms per frame on the RTX 4070), `node tools/flow-test.js` all PASS.
