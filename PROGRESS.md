@@ -1,4 +1,4 @@
-Step 8 of 15 DONE (shot-checker round 4: VERDICT PASS, 2 MINOR notes). Next: step 10, ask Jack "Keep polishing, or make the trailer?" (the trailer needs his own go-ahead).
+Step 9 of 15 DONE (polish round 5: puddles darker with crisp edges, rain rings near the player). Next: step 7 robot run round 5, then step 8 shot-checker round 5 (round 5 is the plan's last polish round).
 
 # PROGRESS
 
@@ -240,3 +240,10 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - MINOR 1 (`01`, `05`): some wet patches look like flat pale blotches with soft edges; on the left of `01` they read a little like snow or foam. Suggested fix: darker puddle tint, crisper edges, more reflection. Checked by me in `01`: true.
 - MINOR 2 (`03`): the deck near the player is dark and flat with few visible ripples. Suggested fix: a little brighter ripples close up.
 - Not sure (checker): no robot shot shows the wave-1 locked door. Already checked in step 9 with `tools/closeup.js` (`shots_quick/doorhint2/locked.png`: red bar and message shown) and the flow test (3 checks PASS), so not a gap.
+
+### 2026-12-20, step 9: fix, round 5 (Jack: "keep polishing and implement the fixes")
+- Both MINOR notes from shot-checker round 4, in `src/env.js` (wet deck shader):
+  - Pale snowy puddles: the puddle edge band is now narrow (mask 0.35-0.41, was 0.30-0.52), so the edges are crisp; puddles darker (diffuse 0.34, was 0.42) and less washed out by the sky reflection (x2.2, was x2.8).
+  - Dark flat deck up close: rain rings 1.6x stronger within about 3 m, fading to normal by 10 m, and a faint film of rings on the wet deck between puddles (0.25, puddles 0.5).
+  - First try (puddles 0.26, sky x1.7) went too far: the puddles nearly vanished. Settled on the middle values.
+- Checks: `node tools/spots.js` before/after (`shots_quick/r5_before`, `r5_b`, `r5_cmpb_*.png`, local only), no console errors. `node tools/flow-test.js` PASS, `node tools/stair-test.js` PASS, `node tools/stairs-sea.js` PASS (1 sea surface), `npx vite build` OK.

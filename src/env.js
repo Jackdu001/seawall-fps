@@ -256,20 +256,23 @@ export function makeWet(material, puddleTex, scale = 1 / 22) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWPos; varying float vUp; uniform sampler2D puddleMap; uniform float uWetTime;\n${RIPPLES}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        // round 4: puddle threshold 0.30-0.52 (was 0.40-0.60), so about twice the deck is under water
-        float pud = smoothstep(0.30, 0.52, texture2D(puddleMap, vWPos.xz * ${scale.toFixed(5)}).r) * step(0.9, vUp);
-        diffuseColor.rgb *= mix(0.58, 0.42, pud); // round 2: puddles 0.42 (was 0.28, read as dark blobs); round 4: deck 0.58 (was 0.62)`)
+        // round 4: about twice the deck under water. round 5: a narrow edge band (0.35-0.41, was
+        // 0.30-0.52) so puddles have crisp edges instead of soft pale smudges that read as snow.
+        float pud = smoothstep(0.35, 0.41, texture2D(puddleMap, vWPos.xz * ${scale.toFixed(5)}).r) * step(0.9, vUp);
+        diffuseColor.rgb *= mix(0.58, 0.34, pud); // puddles: round 2 0.42, round 5 0.34 (dark water; the lamp glints now carry them)`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(roughnessFactor * 0.42, 0.06, pud); // round 4: glossier deck (was * 0.55) and puddles (was 0.07)`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(mix(normal, nonPerturbedNormal, pud * 0.9));
-        // Rain-drop rings in the puddles, faded out with distance so they never shimmer far away.
-        vec2 wetG = wetRipples(vWPos.xz * 3.0, uWetTime) * pud * (1.0 - smoothstep(6.0, 24.0, length(vViewPosition))) * 0.35;
+        // Rain-drop rings, faded out with distance so they never shimmer far away. round 5: stronger
+        // close to the player, and a faint film of rings on the wet deck between puddles too.
+        float wetNear = 1.0 - smoothstep(6.0, 24.0, length(vViewPosition));
+        vec2 wetG = wetRipples(vWPos.xz * 3.0, uWetTime) * mix(0.25, 0.5, pud) * wetNear * mix(1.6, 1.0, smoothstep(3.0, 10.0, length(vViewPosition)));
         normal = normalize(normal + (viewMatrix * vec4(wetG.x, 0.0, wetG.y, 0.0)).xyz);`)
       // round 4: stronger sky reflection on the wet deck, much stronger in the puddles, so the water
       // shows as shiny patches away from the lamps too (at night a wet floor mostly mirrors the sky).
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-        radiance *= mix(1.3, 2.8, pud);`);
+        radiance *= mix(1.3, 2.2, pud); // puddles: round 4 2.8 washed them out to a pale sky grey, round 5 2.2`);
   };
   material.customProgramCacheKey = () => 'wetdeck';
   return material;
