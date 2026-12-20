@@ -1,13 +1,13 @@
-Step 2 of 15: Jack's two steps (GPU setting + Sketchfab token). Working on step 3 (assets) meanwhile.
+Step 3 of 15: get the assets. picks.html is open for Jack; waiting for his picks and the Sketchfab token.
 
 # PROGRESS
 
 ## Where things stand
 - Step 1 (setup): DONE 2026-12-19.
 - Step 2 (Jack's two steps): WAITING on Jack.
-  - GPU: Chrome currently runs on `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`, NOT the NVIDIA card. Jack needs to do plan 6.3. Re-check with `node tools/gpu-check.js` (exit 0 = NVIDIA).
+  - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
   - Sketchfab token: `.env` exists with an empty `SKETCHFAB_TOKEN=` line for Jack to paste into.
-- Next: step 3 (assets, picks.html).
+- Step 3 (assets): IN PROGRESS. picks.html built and opened in Jack's Chrome. Next: get his picks, download them plus filler props, textures, HDRI, full sound pool.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -42,4 +42,10 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Token safety: `.gitignore` blocks `.env`; hooks in `.githooks/` (git `core.hooksPath`) refuse any commit or push that holds a `.env` file or the token's value. Tested with a fake token in a throwaway repo: all leak attempts blocked, clean push works.
 - Folders: `public/models`, `public/textures`, `public/hdri`, `audio/pool`, `audio/music`, `tools`, `trailer`.
 - `tools/gpu-check.js`: opens the page in headed Chrome with the plan's flags and prints the WebGL renderer.
+### 2026-12-19, step 3: picks page
+- `tools/sketchfab-search.js` searches Sketchfab (no token needed for search). Licence filter: the search API gives only a label, so it keeps exactly "CC Attribution" and "CC0 ..." (skips NonCommercial, NoDerivs, ShareAlike, Editorial). First run filtered everything out because it read a field that doesn't exist; fixed.
+- 20 queries run. Shortlist: 3 options per model, all CC BY 4.0, all under 50k triangles. Skipped models copied from famous games or films (e.g. a DOOM plasma rifle, a Rainbow Six drone, a Halo base).
+- Music from OpenGameArt: Heart of Machine (Alexandr Zhelanov, CC BY 3.0, 3:52), Cinematic Trailer Music (tcarisland, CC BY 4.0, 1:21), Generic trailer music (Emma_MA, CC0, 2:44). Skipped two ISAo tracks with no clear CC licence.
+- `tools/make-picks.js` writes `picks.html` + `picks.json`. Checked in real Chrome: all 18 thumbnails load, all 3 tracks reachable (HTTP 200).
+
 - Plan concern noted for later: step 14 check B (SSIM >= 0.97 per frame) may fail on grainy frames from yuv420p/CRF 18 even when frames are in order. If so, try CRF 14 to 16 before treating it as a real fault.
