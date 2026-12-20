@@ -1,4 +1,4 @@
-Step 12 of 15 IN PROGRESS: full frame render started (`node tools/trailer-render.js`, about 16 min, restart-safe: rerun it and it carries on from the last saved frame). Mixer and checks for steps 13 to 15 are written and committed.
+Step 12 of 15 DONE (1,500 frames rendered, sound log saved). Next: step 13 `node trailer/mix.js`, then step 14 stitch + picture checks, step 15 sound.
 
 # PROGRESS
 
@@ -275,3 +275,7 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - `tools/trailer-check.js picture` (step 14): checks A (count, 60 fps, 1920x1080, 25 s) and B (SSIM of every video frame against its own PNG >= 0.97), and extracts every 30th frame to `trailer_check/frames/` for the shot-checker (check C).
 - `tools/trailer-check.js sound` (step 15): sound checks 1 (log vs the counts planned in `trailer/timeline.js`), 2 (file), 3 (5 loudest onsets in the effects within 2 frames of a logged shot or explosion; waveform picture saved) and 4 (effects >= 6 LU above music, true peak <= -1 dBTP, mix -16 to -12 LUFS).
 - Order still to run: render -> `node trailer/mix.js` -> stitch (`ffmpeg -framerate 60 -i trailer_frames/%05d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -r 60 -an trailer_video.mp4`) -> picture checks + shot-checker -> attach sound (`ffmpeg -i trailer_video.mp4 -i trailer_audio.wav -c:v copy -c:a aac -b:a 192k -ar 48000 -t 25 trailer.mp4`) -> sound checks -> delete the loose frames.
+
+### 2026-12-20, step 12 (DONE): frames rendered
+- `node tools/trailer-render.js`: 1,500 PNGs in `trailer_frames/` (3.6 GB, git-ignored), 1,107 s on the RTX 4070, no console errors.
+- Sound log `trailer_sound_events.json`: 85 events. rifle_shot 21, shell_tink 21, rifle_reload 1, enemy_death 1, explosion 2 (all as planned), enemy_hit 21, drone_shot 6, footstep_metal 5, footstep_concrete 3, impact_metal 2, impact_concrete 2 (every pool category heard).
