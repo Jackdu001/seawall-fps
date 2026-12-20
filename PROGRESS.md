@@ -1,4 +1,4 @@
-Step 7 of 15 DONE (robot run again after the locked-door message, round 4: PASS 14 of 14). Next: step 8 shot-checker round 4 on the new shots.
+Step 8 of 15 DONE (shot-checker round 4: VERDICT PASS, 2 MINOR notes). Next: step 10, ask Jack "Keep polishing, or make the trailer?" (the trailer needs his own go-ahead).
 
 # PROGRESS
 
@@ -234,3 +234,9 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - `npm run shots`: **PASS, 14 of 14 checks**, loaded in 9.7 s, no console errors. Walk: 14 of 14 waypoints, 7 kills, 23 hits from 25 shots; drones fired 3 shots, 0 hits.
 - Frames: average 6.64 ms, median 8.2, 95% 8.7, 99% 12.6, worst 20.7. 3 frames over 16.7 ms, 0 over 33.3 ms.
 - My look at the pictures: `06_uplink_door` shows the door open with the amber bar and no locked message (right for wave 2). Shots ready for step 8.
+
+### 2026-12-20, step 8: shot-checker, round 4 (Sonnet, fresh)
+- **VERDICT PASS**: no BLOCKER or MAJOR. Report PASS 14 of 14, no errors. Sea calm with no double surface (`02`), wet deck reflects lights, door open with amber bar and no locked message in wave 2 (`06`).
+- MINOR 1 (`01`, `05`): some wet patches look like flat pale blotches with soft edges; on the left of `01` they read a little like snow or foam. Suggested fix: darker puddle tint, crisper edges, more reflection. Checked by me in `01`: true.
+- MINOR 2 (`03`): the deck near the player is dark and flat with few visible ripples. Suggested fix: a little brighter ripples close up.
+- Not sure (checker): no robot shot shows the wave-1 locked door. Already checked in step 9 with `tools/closeup.js` (`shots_quick/doorhint2/locked.png`: red bar and message shown) and the flow test (3 checks PASS), so not a gap.
