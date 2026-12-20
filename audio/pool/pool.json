@@ -1,0 +1,74 @@
+{
+  "rifle_shot": [
+    "rifle_shot_01.wav",
+    "rifle_shot_02.wav",
+    "rifle_shot_03.wav",
+    "rifle_shot_04.wav"
+  ],
+  "drone_shot": [
+    "drone_shot_01.wav",
+    "drone_shot_02.wav",
+    "drone_shot_03.wav",
+    "drone_shot_04.wav"
+  ],
+  "rifle_reload": [
+    "rifle_reload_01.wav",
+    "rifle_reload_02.wav",
+    "rifle_reload_03.wav"
+  ],
+  "shell_tink": [
+    "shell_tink_01.wav",
+    "shell_tink_02.wav",
+    "shell_tink_03.wav",
+    "shell_tink_04.wav"
+  ],
+  "footstep_metal": [
+    "footstep_metal_01.wav",
+    "footstep_metal_02.wav",
+    "footstep_metal_03.wav",
+    "footstep_metal_04.wav"
+  ],
+  "footstep_concrete": [
+    "footstep_concrete_01.wav",
+    "footstep_concrete_02.wav",
+    "footstep_concrete_03.wav",
+    "footstep_concrete_04.wav"
+  ],
+  "impact_metal": [
+    "impact_metal_01.wav",
+    "impact_metal_02.wav",
+    "impact_metal_03.wav",
+    "impact_metal_04.wav"
+  ],
+  "impact_concrete": [
+    "impact_concrete_01.wav",
+    "impact_concrete_02.wav",
+    "impact_concrete_03.wav",
+    "impact_concrete_04.wav"
+  ],
+  "enemy_hit": [
+    "enemy_hit_01.wav",
+    "enemy_hit_02.wav",
+    "enemy_hit_03.wav",
+    "enemy_hit_04.wav"
+  ],
+  "enemy_death": [
+    "enemy_death_01.wav",
+    "enemy_death_02.wav",
+    "enemy_death_03.wav",
+    "enemy_death_04.wav"
+  ],
+  "explosion": [
+    "explosion_01.wav",
+    "explosion_02.wav",
+    "explosion_03.wav",
+    "explosion_04.wav"
+  ],
+  "rotor_hum_loop": [
+    "rotor_hum_loop_01.wav",
+    "rotor_hum_loop_02.wav"
+  ],
+  "ambience_loop": [
+    "ambience_loop_01.wav"
+  ]
+}

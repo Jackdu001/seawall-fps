@@ -1,4 +1,4 @@
-Step 3 of 15: get the assets. picks.html is open for Jack; waiting for his picks. Token works.
+Step 4 of 15: build the game (M1 gray box first). Step 3 done.
 
 # PROGRESS
 
@@ -7,7 +7,8 @@ Step 3 of 15: get the assets. picks.html is open for Jack; waiting for his picks
 - Step 2 (Jack's two steps): DONE 2026-12-19.
   - Sketchfab token: DONE. `node tools/sketchfab-token-check.js` signs in OK (32-character token; prints only the account name, never the token). `.env` stays git-ignored.
   - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
-- Step 3 (assets): IN PROGRESS. picks.html built and opened in Jack's Chrome. Next: get his picks, download them plus filler props, textures, HDRI, full sound pool.
+- Step 3 (assets): DONE 2026-12-19. Jack's picks: rifle 1, drone 1 (Buster Drone), crane 1, radar 3, container 3, uplink 1, music 3. Everything downloaded, pool check PASS, all credited.
+- Next: step 4, build the game, milestone M1 (gray box).
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -16,8 +17,8 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 |---|---|---|
 | 1 | Setup | done |
 | 2 | Jack's two steps | done |
-| 3 | Get the assets | in progress |
-| 4 | Build the game (M1 to M4) | pending |
+| 3 | Get the assets | done |
+| 4 | Build the game (M1 to M4) | in progress |
 | 5 | Run it | pending |
 | 6 | Write the test script | pending |
 | 7 | Robot play | pending |
@@ -47,5 +48,14 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - 20 queries run. Shortlist: 3 options per model, all CC BY 4.0, all under 50k triangles. Skipped models copied from famous games or films (e.g. a DOOM plasma rifle, a Rainbow Six drone, a Halo base).
 - Music from OpenGameArt: Heart of Machine (Alexandr Zhelanov, CC BY 3.0, 3:52), Cinematic Trailer Music (tcarisland, CC BY 4.0, 1:21), Generic trailer music (Emma_MA, CC0, 2:44). Skipped two ISAo tracks with no clear CC licence.
 - `tools/make-picks.js` writes `picks.html` + `picks.json`. Checked in real Chrome: all 18 thumbnails load, all 3 tracks reachable (HTTP 200).
+
+### 2026-12-19, step 3: downloads
+- Jack's picks (confirmed on the voice call): rifle 1 "Sci-fi rifle M13-Gaus", drone 1 "Buster Drone", crane 1 "Port crane Sokol", radar 3 "Satellite Comms", container 3 "Shipping Container" (Egor Gulyushkin; has a company-style logo to paint over with our own stencil codes), uplink 1 "Sci-fi Bunker", music 3 "Generic trailer music" (Emma_MA, CC0).
+- Models via `tools/sketchfab-download.js` (glb, all under 20 MB, no compression needed): rifle 4.0, drone 15.2, crane 15.0, radar 2.3, container 7.9, uplink 13.2 MB. Filler props (my choice): crate "Sci-fi cargo crate" (andreas9343), ammo_box (ul1tka), barrier "Concrete Barrier" (neverfollow81). Railings will be built in code from steel tubes.
+- Poly Haven (CC0, 2k): HDRI qwantani_dusk_2_puresky (sky only, no land: suits a sea scene; will be tinted steel-blue in code). Textures: concrete_floor_worn_001, concrete_wall_008, painted_metal_shutter, rusty_metal_02, metal_plate, asphalt_02, metal_grate_rusty (diff, nor_gl, rough, ao each).
+- Music: `audio/music/launch.wav`, 161 s after trimming 3 s of leading silence, 48 kHz stereo.
+- Sound pool: kenney.nl hides its zip links behind a script, so the same Kenney packs were taken from OpenGameArt (Kenney's own uploads). `tools/oga-search.js` (note: the site ignores the search unless items_per_page is 24). `tools/build-pool.js` builds 46 files in 12 categories (+ drone_shot): 2 to 4 variants each, ambience loop 61.5 s (rain + wind + 8 sea waves). `tools/check-pool.js`: PASS (all 48 kHz, stereo, s16, non-silent).
+- Gotcha for step 13 (mix.js): FFmpeg `alimiter` re-raises its output to 0 dBFS by default. Use `alimiter=limit=0.89:level=0`, or the "no clipping" check will fail. Seen here: ambience peak 0.0 dB before the fix, -1.0 dB after.
+- shell_tink sources already peak at 0 dB (clipped in the original); play them quietly in game.
 
 - Plan concern noted for later: step 14 check B (SSIM >= 0.97 per frame) may fail on grainy frames from yuv420p/CRF 18 even when frames are in order. If so, try CRF 14 to 16 before treating it as a real fault.
