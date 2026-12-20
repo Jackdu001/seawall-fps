@@ -7,6 +7,10 @@ import { rng } from './rng.js';
 const D = CFG.drone;
 const tmp = new THREE.Vector3();
 const ray = new THREE.Ray();
+const eb = new THREE.Box3();     // a collider grown by the drone's clearance
+const hitP = new THREE.Vector3();
+const tmp2 = new THREE.Vector3();
+const CLEAR = 1.0;               // metres a drone keeps from walls, roofs and containers
 
 // Gray-box drone: body, four rotor rings, eye and gun. Replaced by the downloaded model in M2.
 export function makeBoxDrone() {
@@ -76,7 +80,44 @@ export class Drones {
       rng.range(D.hoverMin, D.hoverMax),
       THREE.MathUtils.clamp(playerPos.z + Math.cos(ang) * dist, minZ - 4, maxZ + 4),
     );
+    // Never hover inside or under a solid box (e.g. the uplink building): lift the point above its roof.
+    for (const c of this.level.colliders) {
+      eb.copy(c.box).expandByScalar(CLEAR + 0.5);
+      if (eb.containsPoint(d.target)) d.target.y = Math.max(d.target.y, eb.max.y + 0.5);
+    }
     d.retarget = rng.range(2.5, 5);
+  }
+
+  // The first collider (grown by CLEAR) the drone would hit flying from pos along vel for `ahead` seconds.
+  blockAhead(pos, vel, ahead) {
+    const len = vel.length() * ahead;
+    if (len < 0.05) return null;
+    ray.set(pos, hitP.copy(vel).divideScalar(vel.length()));
+    let best = null, bestD = len;
+    for (const c of this.level.colliders) {
+      if (c.name === 'deck') continue; // the deck: the 2.2 m floor below handles it
+      eb.copy(c.box).expandByScalar(CLEAR);
+      if (eb.containsPoint(pos)) continue;
+      const p = ray.intersectBox(eb, tmp2);
+      if (p) { const dd = p.distanceTo(pos); if (dd < bestD) { bestD = dd; best = c.box; } }
+    }
+    return best;
+  }
+
+  // Push a drone back out of any collider it has entered (grown by CLEAR), the shortest way
+  // sideways or up (never down through a roof). Drones have no body collision of their own.
+  pushOut(d) {
+    const p = d.pos;
+    for (const c of this.level.colliders) {
+      eb.copy(c.box).expandByScalar(CLEAR);
+      if (!eb.containsPoint(p)) continue;
+      const opts = [[p.x - eb.min.x, 'x', eb.min.x], [eb.max.x - p.x, 'x', eb.max.x], [eb.max.y - p.y, 'y', eb.max.y],
+        [p.z - eb.min.z, 'z', eb.min.z], [eb.max.z - p.z, 'z', eb.max.z]];
+      opts.sort((a, b) => a[0] - b[0]);
+      const [, axis, to] = opts[0];
+      p[axis] = to + (to === eb.max[axis] ? 0.01 : -0.01);
+      d.vel[axis] = 0;
+    }
   }
 
   // Is the straight line from a to b free of box colliders?
@@ -135,8 +176,16 @@ export class Drones {
       if (dist > 0.01) tmp.multiplyScalar(Math.min(D.speed, dist * 1.5) / dist);
       const side = new THREE.Vector3(-(eye.z - d.pos.z), 0, eye.x - d.pos.x).normalize().multiplyScalar(d.strafe * 1.6);
       tmp.add(side);
+      // Something solid ahead (e.g. the uplink building): climb over it, slowing sideways.
+      // Very tall thin things (crane legs, masts) are passed by sliding sideways instead.
+      const block = this.blockAhead(d.pos, d.vel.lengthSq() > 1 ? d.vel : tmp, 0.9);
+      if (block) {
+        if (block.max.y < 14) { tmp.x *= 0.35; tmp.z *= 0.35; tmp.y = Math.max(tmp.y, D.speed * 0.9); }
+        else { const s2 = new THREE.Vector3(-tmp.z, 0, tmp.x).normalize().multiplyScalar(D.speed); tmp.add(s2); }
+      }
       d.vel.lerp(tmp, Math.min(1, dt * 2.2));
       d.pos.addScaledVector(d.vel, dt);
+      this.pushOut(d);
       d.bobPhase += dt * 2.1;
       d.pos.y += Math.sin(d.bobPhase) * 0.12 * dt * 2.1;
       if (d.pos.y < 2.2) d.pos.y = 2.2;

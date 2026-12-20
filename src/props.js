@@ -158,6 +158,8 @@ export function makeDroneFactory(gltf, width = 2.4) {
   const t = makeTemplate(scene, { rotY: Math.PI, hide: ['Scheibe_Boden'] });
   const s = width / t.size.x;
   t.tpl.scale.setScalar(s);
+  const root0 = new THREE.Group();
+  root0.add(t.tpl);
   // Spinning fan blades: recentre each blade on its own middle so it turns in place.
   const blades = [];
   t.tpl.traverse((o) => {
@@ -177,6 +179,22 @@ export function makeDroneFactory(gltf, width = 2.4) {
       blades.push(o.name);
     }
   });
+  // Step 9 (shot-checker: rotors read pale cream, no glow): a thin glowing orange rim around each
+  // fan housing, bright enough for bloom. The housing itself becomes a deep orange (below).
+  root0.updateMatrixWorld(true);
+  const rims = [];
+  t.tpl.traverse((o) => {
+    if (!o.isMesh || !o.name.includes('Turb_M')) return;
+    const bb = new THREE.Box3().setFromObject(o);
+    const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+    const thin = sz.x < sz.y && sz.x < sz.z ? 'x' : sz.y < sz.z ? 'y' : 'z';
+    const r = Math.max(...['x', 'y', 'z'].filter((k) => k !== thin).map((k) => sz[k])) / 2;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.97, r * 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    if (thin === 'x') rim.rotation.y = Math.PI / 2; else if (thin === 'y') rim.rotation.x = Math.PI / 2;
+    rim.position.copy(c);
+    rim.name = 'rotor_rim';
+    rims.push(rim);
+  });
   // Hanging gun under the nose.
   const gunMat = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.4, metalness: 0.8 });
   const gun = new THREE.Group();
@@ -185,20 +203,25 @@ export function makeDroneFactory(gltf, width = 2.4) {
   const housing = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.2, 0.36), gunMat);
   gun.add(barrel, housing);
   gun.position.set(0, -0.05, -0.55);
-  const root = new THREE.Group();
-  root.add(t.tpl, gun);
+  const root = root0;
+  root.add(gun, ...rims);
   return () => {
     const g = root.clone(true);
     // Per-drone materials so each one can flash white on its own.
-    const body = [], rings = [], eyes = [];
+    const body = [], rings = [], eyes = [], rims = [];
     g.traverse((o) => {
       if (!o.isMesh || o === undefined) return;
-      if (o.name.includes('Turb_M')) {
+      if (o.name === 'rotor_rim') {
+        // Over-bright saturated orange: blooms as orange instead of washing out to cream.
+        o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.3, 0.03).multiplyScalar(4) });
+        rims.push(o.material);
+      } else if (o.name.includes('Turb_M')) {
         o.material = o.material.clone();
-        o.material.color.set(0x3a1a0c);
+        o.material.map = null; // the cream texture showed through and washed the orange out
+        o.material.color.setRGB(0.25, 0.05, 0.01);
         o.material.emissiveMap = null;
-        o.material.emissive.setRGB(1.0, 0.42, 0.08);
-        o.material.emissiveIntensity = 1.5;
+        o.material.emissive.setRGB(1.0, 0.24, 0.02);
+        o.material.emissiveIntensity = 0.9;
         rings.push(o.material);
       } else if (o.name.includes('ILens')) {
         o.material = new THREE.MeshStandardMaterial({ color: 0x200000, emissive: 0xff1808, emissiveIntensity: 9 });
@@ -206,8 +229,11 @@ export function makeDroneFactory(gltf, width = 2.4) {
       } else if (o.material?.name === 'body') {
         o.material = o.material.clone();
         o.material.color.copy(red);
-        o.material.emissive.setRGB(1.0, 0.12, 0.05);
-        o.material.emissiveIntensity = 0.25;
+        // Step 9 (shot-checker: body read dark maroon at dusk): a soft red self-glow over the whole
+        // body (the model's own glow map only lit small spots), so it reads red in the blue light.
+        o.material.emissiveMap = null;
+        o.material.emissive.setRGB(0.7, 0.04, 0.02);
+        o.material.emissiveIntensity = 0.3;
         body.push(o.material);
       } else if (o.material?.name === 'material') {
         o.material = o.material.clone();
@@ -222,6 +248,7 @@ export function makeDroneFactory(gltf, width = 2.4) {
     g.userData.setFlash = (on) => body.forEach((m, i) => (on ? m.color.setRGB(6, 6, 6) : m.color.copy(base[i])));
     g.userData.setDead = () => {
       rings.forEach((m) => { m.emissiveIntensity = 0; m.color.set(0x111111); });
+      rims.forEach((m) => m.color.set(0x161210));
       eyes.forEach((m) => { m.emissiveIntensity = 0; });
       body.forEach((m, i) => { m.color.copy(base[i]).multiplyScalar(0.25); m.emissiveIntensity = 0; });
       g.userData.rotors = [];

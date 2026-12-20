@@ -1,4 +1,4 @@
-Step 8 of 15 DONE (check: shot-checker round 1 = FIX). Next: step 9 of 15, fix.
+Step 9 of 15 DONE (fix round 1: all 5 problems fixed, `npm run shots` round 2 = 14 of 14 PASS). Next: step 8 again (shot-checker round 2), per the M5 loop.
 
 # PROGRESS
 
@@ -13,8 +13,9 @@ Step 8 of 15 DONE (check: shot-checker round 1 = FIX). Next: step 9 of 15, fix.
 - Step 6 (test script): DONE 2026-12-20. `?autotest=1` mode with 6 camera spots and a walk-and-shoot route; `npm run shots` writes screenshots and a report to `shots/`.
 - Step 7 (robot play): DONE 2026-12-20. `npm run shots` ran clean except one known FAIL (a drone flies through the uplink building); shots ready for step 8.
 - Step 8 (check): DONE 2026-12-20. Shot-checker round 1: VERDICT FIX, 3 MAJOR problems, all confirmed by me; added to the step 9 list below.
+- Step 9 (fix): round 1 DONE 2026-12-20. All 5 items below fixed and tested; robot run round 2 passes every check. Before/after pictures sent to Jack. Next: shot-checker round 2 on the new `shots/`.
 
-## To fix in step 9 (all before any trailer work)
+## To fix in step 9 (all before any trailer work): all 5 FIXED in round 1, see the log
 1. Drone flies through the uplink building (found by the robot in step 6/7; `npm run shots` FAIL).
 2. Jack (2026-12-20, voice): walking UP the stairs feels very glitchy. Walking on the deck or on the walkway is fine. Likely cause: each stair step lifts the camera 0.3 m in one frame (the player snaps up a step), so the view jerks 8 times on the way up. Plan: smooth the camera height over a short time when stepping up, and check it with a stair test that measures the camera's height jumps per frame.
 3. Jack (2026-12-20, voice): the whole screen is too foggy and too rainy; it makes it feel glitchy. He wants to see further and smoother, with the lights reading better. Plan: thinner fog, fewer and fainter rain streaks, less mist, while keeping the blue-dusk mood (plan section 2 asks for thick fog that hides the far end, so dial it down rather than remove it). Show Jack before/after screenshots. The shot-checker flagged the same thing in round 1 (MAJOR 3: rain too heavy, streaks over the HUD; suggests half the streaks, shorter, opacity 0.25 to 0.35, none in the first 1 to 2 m, a little less haze, keep the distance fog).
@@ -34,7 +35,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 6 | Write the test script | done |
 | 7 | Robot play | done |
 | 8 | Check (shot-checker) | done (round 1: FIX) |
-| 9 | Fix | pending |
+| 9 | Fix | round 1 done (5 of 5 fixed) |
 | 10 | Stop and ask | pending |
 | 11 | Jack's go-ahead | pending |
 | 12 | Render frames | pending |
@@ -137,3 +138,14 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
   - MINOR: the uplink door opening barely reads (`06`); dark oval blobs on the lit deck in front of the door (`06`); the deck stencil "N-04" looks doubled or smeared (`05`, `04`); the crane behind the top-left HUD text lowers its contrast; the rifle reads mostly dark blue with little orange-red armour.
   - Worst two by its ranking: `05_hud_combat.png`, `03_firing_drone.png`.
 - My check (plan 7.2): opened `05` and `03` myself. I agree with all 3 MAJOR: the rotors are cream/beige with black fan blades and no glow; the flash covers the lower-right quarter and the rifle; the rain streaks run over everything. (In `03` the near drone looks white because the shot just hit it; that is the hit flash, as planned.) MINOR items are logged, not fixed unless cheap (plan: MINOR alone never keeps the loop going).
+
+### 2026-12-20, step 9: fix, round 1 (DONE)
+- Before pictures: round-1 shots copied to `shots_before/` (git-ignored) before anything changed. New quick tool `node tools/spots.js <dir> [spot ...]` takes just the camera spots (no walk) for checking a change.
+- Each fix got a test that FAILS on the old code first, then PASSES on the fix:
+  1. Drone through the uplink building. `src/drones.js`: drones look 0.9 s ahead; if a solid box is in the way they climb over it (or slide sideways past very tall thin things like crane legs), and if one ever gets within 1 m of a box it is pushed back out (sideways or up, never down through a roof). Hover points inside or under a box are lifted above its roof. New `node tools/drone-path-test.js`: 14 drones from every spawn point, player at 4 places incl. the door, 2 seeds. Old code: FAIL (32,386 drone-frames inside a box, first one inside `uplink_right` after 2.6 s). New: PASS (0; drones now fly over the roof). The robot's own check in `npm run shots` is now stricter too (drone body, not just its centre point).
+  2. Glitchy stairs (Jack). `src/player.js`: each 0.3 m stair step used to lift the camera in one frame. Now the camera keeps its height for that frame and eases up over about 0.1 to 0.2 s (`eyeLag`), going up and down. New `node tools/stair-test.js` (walk up, sprint up, walk up at 144 Hz, walk down; limit: the camera never moves faster than 7 m/s in one frame). Old: FAIL (18 m/s at 60 Hz, 43 m/s at 144 Hz). New: PASS (4.6 walk, 6.4 sprint, 4.8 at 144 Hz, 4.6 down).
+  3. Too foggy and rainy (Jack + shot-checker). `src/env.js`: fog 0.0145 -> 0.011 (the far end still fades out); rain streaks 9000 -> 4200, shorter (0.55 -> 0.38 m), fainter (0.32 -> 0.2), none within 2 m of the eye; mist sprites about half as strong. Before/after pictures (`shots_quick/compare_*.png`) sent to Jack.
+  4. Drones not red, rotors not glowing (shot-checker MAJOR 1). `src/props.js`: fan housings lost the cream texture and became deep orange with a glow; a thin over-bright orange rim around each fan blooms as orange (the old bright orange washed out to cream on screen); the body got a soft red self-glow so it reads red in the blue dusk.
+  5. Muzzle flash too big (shot-checker MAJOR 2). `src/fx.js`: flash sprite about 2.5x smaller, rifle light 6 -> 1.2 (range 2.5 -> 1.2 m), world light 25 -> 7 (range 14 -> 7 m), and it now fades out over 0.04 s (about 2 frames) instead of staying full strength.
+- Checks after the fixes: `node tools/flow-test.js` PASS (win after 60 s defend, lose, door, stairs, container blocks); `npx vite build` OK; `npm run shots` round 2: **14 of 14 PASS**, no console errors, walk 14 of 14 waypoints in 56.6 s, 9 kills, drones never inside a box. Frame times: average 7.17 ms, median 8.3, 95% 12.5, worst 33.4; 17 frames over 16.7 ms, 1 over 33.3 (round 1: 95% 8.7, 8 over, 0 over 33). The plan's rule (average under 16.7) passes; the 95% rose a little. Not sure why (the GPU was at 18% from something else just before the run); watch it in the next round.
+- Not fixed yet (MINOR, from round 1): door opening hard to read, dark blobs on the deck at the door, smeared N-04 stencil, crane behind the HUD text, rifle mostly dark blue. Left for the shot-checker round 2 to re-judge.

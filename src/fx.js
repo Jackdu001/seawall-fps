@@ -6,6 +6,7 @@ import { mulberry32 } from './rng.js';
 
 const R = mulberry32(2718);
 const rr = (a, b) => a + (b - a) * R();
+const FLASH_TIME = 0.04; // seconds the muzzle flash lasts (step 9: was 0.05 at full strength)
 
 function radialTexture(stops) {
   const c = document.createElement('canvas');
@@ -85,9 +86,9 @@ export class Fx {
     this.flash.renderOrder = 10;
     this.flash.scale.setScalar(0.22);
     viewScene.add(this.flash);
-    this.viewLight = new THREE.PointLight(0xffc070, 0, 2.5, 2);
+    this.viewLight = new THREE.PointLight(0xffc070, 0, 1.2, 2);
     viewScene.add(this.viewLight);
-    this.worldFlash = new THREE.PointLight(0xffc070, 0, 14, 2);
+    this.worldFlash = new THREE.PointLight(0xffc070, 0, 7, 2);
     scene.add(this.worldFlash);
     this.flashT = 0;
     // --- one shared explosion light (always present, so the shader light count never changes)
@@ -114,10 +115,10 @@ export class Fx {
   muzzle(viewPos, worldPos) {
     this.flash.position.copy(viewPos);
     this.flash.material.rotation = R() * Math.PI;
-    this.flash.scale.setScalar(rr(0.16, 0.26));
+    this.flash.scale.setScalar(rr(0.07, 0.1)); // step 9: was 0.16 to 0.26, hid the rifle
     this.viewLight.position.copy(viewPos);
     this.worldFlash.position.copy(worldPos);
-    this.flashT = 0.05;
+    this.flashT = FLASH_TIME;
   }
 
   shell(viewPos) {
@@ -250,10 +251,11 @@ export class Fx {
   update(dt) {
     // muzzle flash and explosion light
     this.flashT = Math.max(0, this.flashT - dt);
-    const f = this.flashT > 0 ? 1 : 0;
-    this.flash.material.opacity = f;
-    this.viewLight.intensity = f * 6;
-    this.worldFlash.intensity = f * 25;
+    // Step 9 (shot-checker: flash far too big): smaller, dimmer, fades out over about 2 frames.
+    const f = this.flashT / FLASH_TIME;
+    this.flash.material.opacity = 0.85 * f;
+    this.viewLight.intensity = f * 1.2;
+    this.worldFlash.intensity = f * 7;
     this.boomT = Math.max(0, this.boomT - dt);
     this.boomLight.intensity = 260 * Math.pow(this.boomT / 0.6, 2);
     // sparks

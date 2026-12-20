@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from './rng.js';
 
-export const FOG_DENSITY = 0.0145;
+export const FOG_DENSITY = 0.011; // step 9 (Jack: too foggy): was 0.0145. Far end still fades out.
 const deco = mulberry32(4242); // decoration-only random numbers (keeps the game RNG untouched)
 
 export class Env {
@@ -91,7 +91,7 @@ export class Env {
 
   // ---------------- rain: line streaks moved in the vertex shader, wrapped around the camera ----------------
   buildRain() {
-    const N = 9000;
+    const N = 4200; // step 9 (Jack: too rainy): was 9000
     const seed = new Float32Array(N * 2 * 3), end = new Float32Array(N * 2), pos = new Float32Array(N * 2 * 3);
     for (let i = 0; i < N; i++) {
       const s = [deco(), deco(), deco()];
@@ -102,17 +102,17 @@ export class Env {
     geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 3));
     geo.setAttribute('aEnd', new THREE.BufferAttribute(end, 1));
     this.rainMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(44, 26, 44) }, uVel: { value: new THREE.Vector3(2.0, -21, 1.0) }, uColor: { value: new THREE.Color(0.55, 0.65, 0.8) }, uOpacity: { value: 0.32 } },
+      uniforms: { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(44, 26, 44) }, uVel: { value: new THREE.Vector3(2.0, -21, 1.0) }, uColor: { value: new THREE.Color(0.55, 0.65, 0.8) }, uOpacity: { value: 0.2 } },
       vertexShader: `
         uniform float uTime; uniform vec3 uCam; uniform vec3 uBox; uniform vec3 uVel;
         attribute vec3 aSeed; attribute float aEnd; varying float vA;
         void main(){
           vec3 p = aSeed * uBox + uVel * uTime * (0.85 + 0.3 * aSeed.x);
           p = uCam + mod(p - uCam + uBox * 0.5, uBox) - uBox * 0.5;
-          p -= normalize(uVel) * 0.55 * aEnd;
+          p -= normalize(uVel) * 0.38 * aEnd;
           vec4 mv = viewMatrix * vec4(p, 1.0);
           float dist = -mv.z;
-          vA = (1.0 - aEnd) * smoothstep(0.6, 2.5, dist) * (1.0 - smoothstep(10.0, 22.0, dist));
+          vA = (1.0 - aEnd) * smoothstep(2.0, 4.0, dist) * (1.0 - smoothstep(10.0, 22.0, dist)); // none in the first 2 m
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vA; void main(){ gl_FragColor = vec4(uColor, vA * uOpacity); }`,
@@ -128,7 +128,7 @@ export class Env {
     const tex = softCloudTexture(256);
     this.mist = [];
     for (let i = 0; i < 22; i++) {
-      const mat = new THREE.SpriteMaterial({ map: tex, color: 0x8aa0b8, transparent: true, opacity: 0.07 + deco() * 0.08, depthWrite: false, fog: true });
+      const mat = new THREE.SpriteMaterial({ map: tex, color: 0x8aa0b8, transparent: true, opacity: 0.04 + deco() * 0.05, depthWrite: false, fog: true });
       const s = new THREE.Sprite(mat);
       const w = 22 + deco() * 18;
       s.scale.set(w, w * 0.35, 1);

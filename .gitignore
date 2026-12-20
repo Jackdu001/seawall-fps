@@ -19,3 +19,5 @@ downloads/
 
 # Local Claude Code settings
 .claude/settings.local.json
+shots_before/
+shots_quick/

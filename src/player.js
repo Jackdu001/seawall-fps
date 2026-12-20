@@ -20,12 +20,16 @@ export class Player {
     this.onStep = null;     // callback(surfaceKind) for footstep sounds
     this.bob = 0;
     this.moveSpeed = 0;
+    // Stairs (step 9, Jack: walking up felt glitchy): each 0.3 m step lifts the feet in one frame.
+    // eyeLag soaks up that jump and lets the camera catch up smoothly instead.
+    this.eyeLag = 0;
     this.updateCamera();
   }
 
   reset() {
     this.pos.set(...P.start); this.vel.set(0, 0, 0);
     this.yaw = P.startYaw; this.pitch = 0; this.health = P.maxHealth; this.alive = true;
+    this.eyeLag = 0;
     this.updateCamera();
   }
 
@@ -71,10 +75,16 @@ export class Player {
 
     // Move one axis at a time, pushing out of boxes after each.
     const before = this.pos.clone();
+    const wasOnGround = this.onGround;
     this.pos.x += this.vel.x * dt; this.collideXZ('x');
     this.pos.z += this.vel.z * dt; this.collideXZ('z');
     this.pos.y += this.vel.y * dt;
     this.collideY();
+    // Stepped up or down a stair while walking: keep the camera where it was and ease it over.
+    const stepJump = this.pos.y - before.y;
+    if (wasOnGround && this.onGround && Math.abs(stepJump) > 0.02) this.eyeLag = THREE.MathUtils.clamp(this.eyeLag - stepJump, -0.9, 0.9);
+    this.eyeLag *= Math.exp(-9 * dt);
+    if (Math.abs(this.eyeLag) < 0.0005) this.eyeLag = 0;
 
     // Stay on the dock.
     const { minX, maxX, minZ, maxZ } = CFG.map;
@@ -140,7 +150,7 @@ export class Player {
 
   updateCamera() {
     const bobY = this.onGround ? -(1 + Math.cos(this.bob * Math.PI * 2)) * 0.5 * 0.04 * Math.min(1, this.moveSpeed / P.walk) : 0;
-    this.camera.position.set(this.pos.x, this.pos.y + P.eye + bobY, this.pos.z);
+    this.camera.position.set(this.pos.x, this.pos.y + P.eye + bobY + this.eyeLag, this.pos.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }
 }

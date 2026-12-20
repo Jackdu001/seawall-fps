@@ -10,6 +10,8 @@ import * as THREE from 'three';
 import { CFG } from './config.js';
 import { rng } from './rng.js';
 
+const tmpBox = new THREE.Box3();
+
 const DT = 1 / 60;
 
 // Walk route (x, z on the deck). South to north: across to the east stairs, up onto the walkway,
@@ -284,7 +286,8 @@ export class AutoTest {
       if (d.pos.y < 2.0) this.issues.droneTooLow++;
       for (const c of g.level.colliders) {
         if (c.name === 'deck') continue;
-        if (c.box.containsPoint(d.pos)) {
+        // Stricter than the centre point: the drone's body (about 1 m around the centre) must stay out too.
+        if (tmpBox.copy(c.box).expandByScalar(0.5).containsPoint(d.pos)) {
           this.issues.droneInBox++;
           this.issues.droneInBoxAt ??= `drone ${d.id} in ${c.name}, t=${this.t.toFixed(1)}s`;
         }
