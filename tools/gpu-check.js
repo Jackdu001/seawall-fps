@@ -17,8 +17,9 @@ const browser = await chromium.launch({ channel: 'chrome', headless: false, args
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   await page.goto('http://localhost:5199/');
-  await page.waitForFunction(() => window.__gpu, null, { timeout: 15000 });
-  const gpu = await page.evaluate(() => window.__gpu);
+  // The game reports its GPU as window.__game.gpu (window.__gpu was the step-1 placeholder).
+  await page.waitForFunction(() => window.__game?.gpu || window.__gpu, null, { timeout: 30000 });
+  const gpu = await page.evaluate(() => window.__game?.gpu || window.__gpu);
   const ok = /nvidia|rtx/i.test(gpu);
   console.log(`GPU: ${gpu}`);
   console.log(ok ? 'GPU CHECK: OK (NVIDIA)' : 'GPU CHECK: NOT NVIDIA (Chrome is on the built-in GPU)');

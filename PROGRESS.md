@@ -1,4 +1,4 @@
-Step 4 of 15 DONE (build the game: M1 to M4). Next: step 5 of 15, run it.
+Step 5 of 15 DONE (run it). Next: step 6 of 15, write the test script.
 
 # PROGRESS
 
@@ -9,6 +9,7 @@ Step 4 of 15 DONE (build the game: M1 to M4). Next: step 5 of 15, run it.
   - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
 - Step 3 (assets): DONE 2026-12-19. Jack's picks: rifle 1, drone 1 (Buster Drone), crane 1, radar 3, container 3, uplink 1, music 3. Everything downloaded, pool check PASS, all credited.
 - Step 4 (build): DONE 2026-12-20. M1 gray box, M2 look pass, M3 feel pass and M4 speed + bug pass all done and tested (flow, pause, bob and stress tests PASS; Jack played and checked the sound and feel).
+- Step 5 (run it): DONE 2026-12-20. Vite serves the game, Chrome runs it on the RTX 4070, no console errors.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -19,7 +20,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 2 | Jack's two steps | done |
 | 3 | Get the assets | done |
 | 4 | Build the game (M1 to M4) | done |
-| 5 | Run it | pending |
+| 5 | Run it | done |
 | 6 | Write the test script | pending |
 | 7 | Robot play | pending |
 | 8 | Check (shot-checker) | pending |
@@ -93,3 +94,10 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - New checks: `tools/pause-test.js` (click play, Esc, hum fades, clock stops, resume), `tools/stress-test.js` (frame times at the busiest moments: whole dock in view, non-stop firing, 4 explosions at once, sea view).
 - Results on the RTX 4070 at 1920x1080: average 6.6 to 7.3 ms per frame, 95th percentile 8.3 to 10.8 ms, first shot 7.8 ms (was 23), first explosion 8.9 ms (60 fps needs under 16.7). Before M4: 95th percentile 18 to 26 ms, worst frames up to 52 ms.
 - Not explained (not sure): in about 4 of 16 stress runs one scene suddenly ran 10x slower across the board (95th percentile 100 to 167 ms); the same scenes run at about 7 ms in all other runs, and nvidia-smi showed nothing else heavy afterwards. Likely outside contention (e.g. the game also open in Jack's Chrome tab at the same time), but not proven. Watch the frame times in step 7's robot runs.
+
+### 2026-12-20, step 5: run it (DONE)
+- Vite dev server on port 5173 serves the game (`npm run dev`). Opened in headed Chrome with the plan's flags: ready ("Click to play") about 9 s after opening, warm-up 5.0 s, 71 shader programs compiled, no console errors.
+- GPU: `node tools/gpu-check.js` -> `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU ... D3D11)`, OK. Fixed the tool first: it waited for `window.__gpu`, the step-1 placeholder's name; the game reports `window.__game.gpu`, so the old check timed out.
+- Idle on the start screen: 852 draw calls, 0.7 M triangles, average 5.0 ms per frame, 95th percentile 8.4 ms.
+- `node tools/smoke.js`: walk + fire 3 s, then aim at a drone: state wave1, health 100, rifle reloading, no console errors; screenshot shows rain, dock, containers with our codes, crane, HUD and rifle.
+- `npx vite build` works (one 775 kB script file; Vite warns it is over 500 kB, harmless for a local game).
