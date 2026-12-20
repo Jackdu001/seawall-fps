@@ -153,3 +153,6 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 ### 2026-12-20, step 9: Jack's check of round 1
 - Jack (voice, after the before/after pictures and playing on localhost:5173): rain is good; drone colours "perfect"; muzzle flash "perfect"; stairs "completely fixed and perfect". Fog: still a little too foggy, dial it down more.
 - Fog dialled down again (`src/env.js`): fog 0.011 -> 0.0085 (round 1 was 0.0145), mist sprites fainter again (0.03 to 0.065), and less haze where the sky meets the sea (horizon blend 0.32 -> 0.2). Three-way pictures (round 1 / first fix / now, `shots_quick/fog2_*.png`) sent to Jack. `node tools/spots.js`: no console errors. Waiting on Jack's OK on this fog level.
+
+### 2026-12-20, step 9: fog, third pass
+- Jack: the second fog pass looked too close to the first; wants clearly less. Fog 0.0085 -> 0.0055 (round 1 was 0.0145), mist sprites half again (0.015 to 0.035), horizon haze blend 0.2 -> 0.1. Pictures `shots_quick/fog3_*.png` sent. Waiting on Jack's OK.
