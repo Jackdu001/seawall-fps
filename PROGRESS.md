@@ -1,4 +1,4 @@
-Step 9 of 15 DONE (polish round 5: puddles darker with crisp edges, rain rings near the player). Next: step 7 robot run round 5, then step 8 shot-checker round 5 (round 5 is the plan's last polish round).
+Step 7 of 15 DONE (robot run, polish round 5: PASS 14 of 14). Next: step 8 shot-checker round 5 (round 5 is the plan's last polish round).
 
 # PROGRESS
 
@@ -247,3 +247,8 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
   - Dark flat deck up close: rain rings 1.6x stronger within about 3 m, fading to normal by 10 m, and a faint film of rings on the wet deck between puddles (0.25, puddles 0.5).
   - First try (puddles 0.26, sky x1.7) went too far: the puddles nearly vanished. Settled on the middle values.
 - Checks: `node tools/spots.js` before/after (`shots_quick/r5_before`, `r5_b`, `r5_cmpb_*.png`, local only), no console errors. `node tools/flow-test.js` PASS, `node tools/stair-test.js` PASS, `node tools/stairs-sea.js` PASS (1 sea surface), `npx vite build` OK.
+
+### 2026-12-20, step 7: robot play, round 5
+- `npm run shots`: **PASS, 14 of 14 checks**, loaded in 9 s, no console errors. Walk: 14 of 14 waypoints, 7 kills, 21 hits from 23 shots; drones fired 5 shots, 2 hits, 14 damage.
+- Frames: average 6.1 ms, median 4.3, 95% 8.4, 99% 12.5, worst 20.8. 3 frames over 16.7 ms, 0 over 33.3 ms. The puddle change did not slow the game down.
+- My look: `01` puddles darker with crisp edges (no longer snow-like), `03` rain rings visible in the puddles near the player.
