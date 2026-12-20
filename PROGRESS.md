@@ -1,4 +1,4 @@
-Step 8 of 15 DONE (shot-checker round 5: VERDICT PASS; 2nd PASS in a row and the plan's 5th and last round, so the polish loop ends). Next: step 10, ask Jack "Keep polishing, or make the trailer?" (the trailer needs his own go-ahead).
+Step 11 of 15 DONE (Jack's go-ahead for the trailer). Next: step 12, build trailer mode (?trailer=1, scripted timeline, sound log), then render 1,500 frames. Each piece is committed and logged here as it finishes.
 
 # PROGRESS
 
@@ -258,3 +258,7 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - MINOR (`01`): the mid-distance puddles on the left are still a bit lighter than the deck, so they read more as stains than dark water (the others, in `03` to `06`, read as dark wet patches). Optional fix: fade the puddles' sky reflection with distance. Checked by me in `01`: true.
 - Not problems (checker): speckled puddle edges in `03`/`05` look like wet texture; faint rings in `06` are as intended.
 - Polish loop: round 4 and round 5 both PASS, and round 5 is the plan's limit, so the loop ends here.
+
+### 2026-12-20, step 10/11: Jack's go-ahead for the trailer
+- Asked "Keep polishing, or make the trailer?" after round 5. Jack (voice, own words): "I'm giving you go ahead to start making the trailer", and asked that each piece be committed and logged as it finishes, so if the usage limit stops the work, the next session can reread this file and carry on.
+- Jack was going to bed with about 30% of the 5-hour limit left, so expect the work to stop partway. To resume: read the latest "trailer" entries below and continue from the first step not marked DONE.
