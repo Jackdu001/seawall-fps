@@ -1,4 +1,4 @@
-Step 12 of 15 IN PROGRESS: trailer mode and the 7-shot timeline are built and committed. Next: run `node tools/trailer-render.js` (all 1,500 frames; restart-safe), then steps 13 to 15.
+Step 12 of 15 IN PROGRESS: full frame render started (`node tools/trailer-render.js`, about 16 min, restart-safe: rerun it and it carries on from the last saved frame). Mixer and checks for steps 13 to 15 are written and committed.
 
 # PROGRESS
 
@@ -269,3 +269,9 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - `trailer/timeline.js`: the 7 shots of plan section 10 keyed by frame (dock push-in 0-239, walkway 240-449, drones rise 450-659, firefight 660-899 with one reload, close-up kill 900-1109, uplink door 1110-1319, title card 1320-1499) and the planned sound counts (21 rifle shots, 1 reload, 1 kill).
 - Drone bolts within 4 m of the camera are hidden in trailer mode (they showed as big flat orange smears).
 - `tools/trailer-render.js`: all frames to `trailer_frames/`, or `--preview f1,f2` to `shots_quick/trailer_preview/`. Checks: previews of every shot look right (`shots_quick/trailer_sheet*.png`, local only), no console errors, the same frame rendered in two separate runs is byte-identical. `npx vite build` OK.
+
+### 2026-12-20, steps 13 to 15: scripts written (not run yet)
+- `trailer/mix.js` (step 13): reads `trailer_sound_events.json`, applies the cap (max 6 of a sound within 6 frames), builds FFmpeg filter scripts (`trailer_check/mix_*.txt`, run with `-filter_complex_script`): each event placed with `adelay` at frame/60, its volume, equal-power pan and pitch; beds (ambience, rotor hum during shots 3 to 6) at -18 dB; launch music at -12 dB with 1 s fade-in, 2 s fade-out; limiter 0.89; exactly 25 s. Writes `trailer_sfx.wav`, `trailer_music.wav`, `trailer_audio.wav` (git-ignored). Options `--music-db` and `--master-db` for the level-check loop.
+- `tools/trailer-check.js picture` (step 14): checks A (count, 60 fps, 1920x1080, 25 s) and B (SSIM of every video frame against its own PNG >= 0.97), and extracts every 30th frame to `trailer_check/frames/` for the shot-checker (check C).
+- `tools/trailer-check.js sound` (step 15): sound checks 1 (log vs the counts planned in `trailer/timeline.js`), 2 (file), 3 (5 loudest onsets in the effects within 2 frames of a logged shot or explosion; waveform picture saved) and 4 (effects >= 6 LU above music, true peak <= -1 dBTP, mix -16 to -12 LUFS).
+- Order still to run: render -> `node trailer/mix.js` -> stitch (`ffmpeg -framerate 60 -i trailer_frames/%05d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -r 60 -an trailer_video.mp4`) -> picture checks + shot-checker -> attach sound (`ffmpeg -i trailer_video.mp4 -i trailer_audio.wav -c:v copy -c:a aac -b:a 192k -ar 48000 -t 25 trailer.mp4`) -> sound checks -> delete the loose frames.

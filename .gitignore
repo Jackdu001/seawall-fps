@@ -21,3 +21,9 @@ downloads/
 .claude/settings.local.json
 shots_before/
 shots_quick/
+
+# Trailer sound files (made from the sound log; trailer.mp4 is the result)
+trailer_sfx.wav
+trailer_music.wav
+trailer_audio.wav
+trailer_sound_events.json
