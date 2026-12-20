@@ -4,9 +4,54 @@ html, body {
   overflow: hidden;
   background: #05080d;
   color: #e8eef2;
-  font-family: system-ui, sans-serif;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  user-select: none;
 }
-#app {
-  position: fixed;
-  inset: 0;
-}
+#app { position: fixed; inset: 0; }
+#app canvas { display: block; }
+.hidden { display: none !important; }
+
+/* HUD: thin, white with cyan accents */
+#hud { position: fixed; inset: 0; pointer-events: none; --cy: #47d7ff; text-shadow: 0 0 6px rgba(0, 0, 0, .6); }
+.hud-tl { position: absolute; top: 34px; left: 44px; }
+.sector { font-size: 22px; letter-spacing: .32em; font-weight: 300; }
+.sector span, .wcode span { color: var(--cy); }
+.objective { margin-top: 6px; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; opacity: .9; border-left: 2px solid var(--cy); padding-left: 10px; }
+.timer { margin-top: 6px; font-size: 15px; letter-spacing: .2em; color: var(--cy); padding-left: 12px; }
+.hud-bl { position: absolute; bottom: 38px; left: 44px; }
+.hp-row { font-size: 34px; font-weight: 300; letter-spacing: .06em; display: flex; align-items: center; gap: 10px; }
+.plus { color: var(--cy); font-size: 30px; font-weight: 400; }
+.hp-bar { margin-top: 6px; width: 210px; height: 5px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 9px, transparent 9px 12px); }
+#hpfill { height: 100%; background: repeating-linear-gradient(90deg, #fff 0 9px, transparent 9px 12px); transition: width .15s; }
+.hud-br { position: absolute; bottom: 38px; right: 44px; text-align: right; }
+.wcode { font-size: 22px; letter-spacing: .24em; font-weight: 300; }
+.wcode b { font-weight: 500; font-size: 30px; letter-spacing: .06em; margin-left: 6px; }
+.reload { margin-top: 4px; font-size: 12px; letter-spacing: .3em; color: var(--cy); opacity: 0; transition: opacity .1s; }
+
+.crosshair, .hitmarker { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.crosshair i { position: absolute; background: rgba(255,255,255,.85); }
+.crosshair i:nth-child(1) { left: -1px; top: -12px; width: 2px; height: 7px; }
+.crosshair i:nth-child(2) { left: -1px; top: 5px; width: 2px; height: 7px; }
+.crosshair i:nth-child(3) { top: -1px; left: -12px; height: 2px; width: 7px; }
+.crosshair i:nth-child(4) { top: -1px; left: 5px; height: 2px; width: 7px; }
+.hitmarker { opacity: 0; }
+.hitmarker i { position: absolute; width: 2px; height: 9px; background: #ff5b3a; left: -1px; top: -4.5px; }
+.hitmarker i:nth-child(1) { transform: rotate(45deg) translateY(-11px); }
+.hitmarker i:nth-child(2) { transform: rotate(135deg) translateY(-11px); }
+.hitmarker i:nth-child(3) { transform: rotate(225deg) translateY(-11px); }
+.hitmarker i:nth-child(4) { transform: rotate(315deg) translateY(-11px); }
+.damage { position: absolute; inset: 0; opacity: 0; box-shadow: inset 0 0 160px rgba(255, 40, 20, .7); }
+
+/* Start / win / lose screens */
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 60%, rgba(30, 48, 66, .55), rgba(3, 6, 10, .92)); cursor: pointer; }
+.title { font-family: Impact, "Arial Black", sans-serif; font-size: 150px; letter-spacing: .08em; color: #c9d1d8;
+  text-shadow: 0 2px 0 #59626b, 0 8px 30px rgba(0,0,0,.8); }
+.subtitle { margin-top: 6px; font-size: 18px; letter-spacing: .5em; font-weight: 300; color: #9fc6d8; }
+.prompt { margin-top: 56px; font-size: 16px; letter-spacing: .4em; text-transform: uppercase; animation: pulse 1.6s ease-in-out infinite; }
+.help { margin-top: 18px; font-size: 13px; letter-spacing: .12em; opacity: .55; }
+@keyframes pulse { 50% { opacity: .45; } }
+
+#caption { position: fixed; left: 0; right: 0; bottom: 18%; text-align: center; font-size: 22px; font-weight: 300; letter-spacing: .55em; opacity: 0; transition: opacity .4s; pointer-events: none; }
+#caption.show { opacity: 1; }
+#debug { position: fixed; top: 8px; right: 10px; font: 12px/1.4 Consolas, monospace; background: rgba(0,0,0,.6); padding: 6px 9px; white-space: pre; pointer-events: none; }

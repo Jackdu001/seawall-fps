@@ -1,4 +1,4 @@
-Step 4 of 15: build the game (M1 gray box first). Step 3 done.
+Step 4 of 15: build the game. M1 (gray box) DONE; next M2 (look pass).
 
 # PROGRESS
 
@@ -8,7 +8,7 @@ Step 4 of 15: build the game (M1 gray box first). Step 3 done.
   - Sketchfab token: DONE. `node tools/sketchfab-token-check.js` signs in OK (32-character token; prints only the account name, never the token). `.env` stays git-ignored.
   - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
 - Step 3 (assets): DONE 2026-12-19. Jack's picks: rifle 1, drone 1 (Buster Drone), crane 1, radar 3, container 3, uplink 1, music 3. Everything downloaded, pool check PASS, all credited.
-- Next: step 4, build the game, milestone M1 (gray box).
+- Step 4 (build): M1 gray box DONE and tested (`node tools/flow-test.js`: all PASS). Next: M2 look pass.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -57,5 +57,10 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Sound pool: kenney.nl hides its zip links behind a script, so the same Kenney packs were taken from OpenGameArt (Kenney's own uploads). `tools/oga-search.js` (note: the site ignores the search unless items_per_page is 24). `tools/build-pool.js` builds 46 files in 12 categories (+ drone_shot): 2 to 4 variants each, ambience loop 61.5 s (rain + wind + 8 sea waves). `tools/check-pool.js`: PASS (all 48 kHz, stereo, s16, non-silent).
 - Gotcha for step 13 (mix.js): FFmpeg `alimiter` re-raises its output to 0 dBFS by default. Use `alimiter=limit=0.89:level=0`, or the "no clipping" check will fail. Seen here: ambience peak 0.0 dB before the fix, -1.0 dB after.
 - shell_tink sources already peak at 0 dB (clipped in the original); play them quietly in game.
+
+### 2026-12-19, step 4: M1 gray box
+- Code in `src/`: `config.js` (all tuning), `rng.js` (mulberry32, `?seed=`, default 7), `level.js` (dock 60 x 120 m, 12 containers incl. stacks, crates, barriers, raised east walkway with stairs and railings, UPLINK building with a 6 m sliding door, gray-box cranes and radar masts; every solid = an axis-aligned Box3 collider), `player.js` (cylinder vs boxes, step-up 0.45 m, ceiling check, footstep callback with surface kind), `drones.js` (hover points 10 to 24 m from the player, strafe, line-of-sight check, bolts as projectiles, sphere hit test), `weapon.js` (hitscan vs drone spheres + boxes, 30-round mag, 0.11 s per shot, auto-reload), `hud.js` (HUD corners, crosshair, hit marker, damage vignette, start/win/lose/paused screens, caption, F3 debug), `game.js` (wave1 4 drones -> reach door -> wave2 3+2 drones, 60 s defend -> win; 0 health -> lose), `main.js` (renderer: ACES, sRGB, pixel ratio 1, PCF soft shadows; input with pointer lock; `step(dt)` advances everything by a fixed dt, exposed as `window.__game.step`).
+- Checks: `node tools/smoke.js` (screenshot, GPU = RTX 4070, no errors after adding an empty favicon), `node tools/flow-test.js`: wave 1 cleared (4 kills) -> reach -> wave 2 at the door -> win after exactly 60 s (9 kills), door opens; standing still -> lose at 12 s; container blocks the player; stairs lead onto the walkway; no console errors.
+- Note: sound files live in `audio/pool/` (plan path), outside `public/`. Vite dev serves them fine; a production build would need a copy step. `npm run dev` is the way to play, so left as is.
 
 - Plan concern noted for later: step 14 check B (SSIM >= 0.97 per frame) may fail on grainy frames from yuv420p/CRF 18 even when frames are in order. If so, try CRF 14 to 16 before treating it as a real fault.
