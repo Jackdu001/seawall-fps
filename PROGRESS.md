@@ -1,4 +1,4 @@
-Step 7 of 15 DONE (round 3 robot play: 14 of 14 checks PASS). Next: step 8, the shot-checker round 3 (Sonnet 5.5) on the new `shots/`; a PASS ends the loop (2 in a row) and leads to step 10.
+Step 8 of 15 DONE (shot-checker round 3: PASS, the 2nd PASS in a row, so the M5 loop ends). Next: step 10, ask Jack "Keep polishing, or make the trailer?" (his two queued fixes, wetter floor and sea flashing on the stairs, would be the polishing).
 
 # PROGRESS
 
@@ -38,7 +38,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 5 | Run it | done |
 | 6 | Write the test script | done |
 | 7 | Robot play | done (round 2: PASS, round 3: PASS) |
-| 8 | Check (shot-checker) | done (round 1: FIX, round 2: PASS) |
+| 8 | Check (shot-checker) | done (round 1: FIX, round 2: PASS, round 3: PASS) |
 | 9 | Fix | round 1 done (5 of 5 fixed); round 2 done (5 minor fixed) |
 | 10 | Stop and ask | pending |
 | 11 | Jack's go-ahead | pending |
@@ -197,3 +197,12 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 - Frames: average 8.75 ms, median 8.3, 95% 16.6, worst 29.2. **268 frames over 16.7 ms** (round 2: 6), 0 over 33.3 ms. Still inside the plan's budget, but close.
 - Cause check: the GPU was 9 to 60% busy with nothing of ours running (other apps, maybe the game tab on 5173). A second run of the same code: 207 over. The code from before fix round 2 (`9619f8a`), run right after: 303 over, 3 over 33.3 ms. So the slow frames come from the machine being busier, not from the round-2 changes. The median 8.3 ms means a missed frame here is still 60 fps.
 - `shots/` holds the first round-3 run (current code), restored after the comparison runs.
+### 2026-12-20, step 8: shot-checker, round 3
+- Fresh shot-checker on Sonnet 5.5. **VERDICT: PASS**, no MAJOR problems. All round-2 fixes confirmed in the pictures (N-04, door frame and inside panel, tracer from the rifle tip, orange-red rifle trim with cyan glow, HUD wash not noticeable). Frame times pass the plan's rule (average 8.75 ms); spikes noted.
+- MINOR (I checked 01 and 06 myself):
+  1. "N-04" still a little soft at a low angle in 05 (much better than before).
+  2. "RELAY 07" over the door a bit worn/blurry; readable.
+  3. The wet deck shows gloss only in the lamp pools; the dark areas look flat. Same thing Jack asked for (wetter floor), already on the "after round 3" list.
+  4. The drone being hit flashes white-pink in 03 (the hit flash, correct).
+  5. The floodlight over the door blooms large; fits the look.
+- M5 loop: round 1 FIX, round 2 PASS, round 3 PASS: **2 PASS rounds in a row, the loop stops.** Next is step 10.
