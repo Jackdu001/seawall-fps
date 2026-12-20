@@ -38,8 +38,8 @@ export class Drones {
     this.list = [];
     this.bolts = [];
     this.events = { onShoot: null, onBoltHit: null, onKill: null, onHit: null };
-    this.boltGeo = new THREE.SphereGeometry(D.boltRadius, 8, 6);
-    this.boltMat = new THREE.MeshBasicMaterial({ color: 0xff6a2a });
+    this.boltGeo = new THREE.SphereGeometry(0.09, 8, 6); // visual only; hits use D.boltRadius
+    this.boltMat = new THREE.MeshBasicMaterial({ color: 0xff3a14 });
     this.boltMat.color.multiplyScalar(3); // over-bright so bloom (M2) makes it glow
   }
 
@@ -137,10 +137,13 @@ export class Drones {
       d.mesh.lookAt(eye.x, d.pos.y, eye.z);
       d.mesh.rotateY(Math.PI); // model front is -Z
       d.mesh.rotation.z += THREE.MathUtils.clamp(-d.vel.x * 0.03, -0.3, 0.3);
-      for (const r of d.mesh.userData.rotors || []) r.rotation.z += dt * 25;
-      // Hit flash.
+      for (const r of d.mesh.userData.rotors || []) {
+        if (r.userData.spinAxis) r.rotateOnAxis(r.userData.spinAxis, dt * 30); else r.rotation.z += dt * 25;
+      }
+      // Hit flash (white).
       if (d.flash > 0) d.flash -= dt;
-      for (const m of d.mesh.userData.flashMats || []) m.emissive?.setScalar(d.flash > 0 ? 1.5 : 0);
+      if (d.mesh.userData.setFlash) d.mesh.userData.setFlash(d.flash > 0);
+      else for (const m of d.mesh.userData.flashMats || []) m.emissive?.setScalar(d.flash > 0 ? 1.5 : 0);
       // Fire when the player is in sight.
       d.fireIn -= dt;
       if (d.fireIn <= 0) {
@@ -158,7 +161,7 @@ export class Drones {
     const dir = aim.sub(from).normalize();
     const mesh = new THREE.Mesh(this.boltGeo, this.boltMat);
     mesh.position.copy(from);
-    mesh.scale.set(1, 1, 3.5);
+    mesh.scale.set(1, 1, 7);
     mesh.lookAt(from.clone().add(dir));
     this.scene.add(mesh);
     this.bolts.push({ mesh, dir, life: 3 });

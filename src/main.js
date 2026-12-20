@@ -7,6 +7,12 @@ import { Drones } from './drones.js';
 import { Rifle } from './weapon.js';
 import { Hud } from './hud.js';
 import { Game } from './game.js';
+import { assets, loadAll, pbr } from './assets.js';
+import { Env, makeWet, puddleTexture } from './env.js';
+import { applyProps, makeDroneFactory } from './props.js';
+import { addMarkings, containerCodes } from './decals.js';
+import { ViewModel } from './viewmodel.js';
+import { makeComposer } from './post.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.has('trailer') ? 'trailer' : params.has('autotest') ? 'autotest' : 'play';
@@ -18,34 +24,59 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'h
 renderer.setPixelRatio(1); // plan section 5: capped at 1
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoft was removed in this three.js version
+renderer.info.autoReset = false;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1b2a3d);
-scene.fog = new THREE.FogExp2(0x22324a, 0.012);
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 900);
 scene.add(camera);
 
-// Gray-box lighting (M2 replaces this with the dusk HDRI, floodlights and beacons).
-scene.add(new THREE.HemisphereLight(0x8fb0d8, 0x1a1e24, 1.4));
-const moon = new THREE.DirectionalLight(0xbcd4ff, 1.6);
-moon.position.set(-30, 60, 20);
-moon.castShadow = true;
-moon.shadow.mapSize.set(2048, 2048);
-Object.assign(moon.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 200 });
-moon.target.position.set(0, 0, -60);
-scene.add(moon, moon.target);
+const hud = new Hud(document.body);
+hud.showScreen('start');
+hud.el('prompt').textContent = 'Loading 0%';
+await loadAll((f) => { hud.el('prompt').textContent = `Loading ${Math.round(f * 100)}%`; });
+
+// ---------- look: sky, fog, sea, rain, mist, lights (M2) ----------
+const env = new Env(renderer, scene, assets.hdr);
+const mats = {
+  deck: makeWet(pbr('concrete_floor_worn_001', { color: 0xa4abb4 }, 4), puddleTexture()),
+  wall: pbr('concrete_wall_008', { color: 0x9aa1aa }, 3),
+  building: pbr('concrete_wall_008', { color: 0x8f97a1 }, 4),
+  steel: pbr('metal_plate', { color: 0x9aa2ab, metalness: 0.75 }, 2),
+  grate: pbr('metal_grate_rusty', { color: 0x9aa2ab, metalness: 0.6 }, 1.5),
+  rust: pbr('rusty_metal_02', { color: 0x9a9a9a, metalness: 0.6 }, 2),
+  door: pbr('painted_metal_shutter', { color: 0xb8a060, metalness: 0.5 }, 6),
+};
 
 // ---------- game objects ----------
-const level = new Level(scene);
+const level = new Level(scene, mats);
+scene.remove(level.sea); // the Env sea replaces the gray one
+const placedProps = applyProps(scene, level, assets.models, env);
+addMarkings(scene, level);
+containerCodes(scene, placedProps.containers);
+// Floodlights (one of them casts shadows; the moon is the other shadow light) and warm work lamps.
+env.flood(-27, -24, 11, -14, -30, { shadow: true, poleMat: mats.rust });
+env.flood(28.5, -44, 11, 16, -48, { poleMat: mats.rust });
+env.flood(-27, -76, 11, -14, -72, { poleMat: mats.rust });
+env.flood(28.5, -92, 11, 14, -92, { poleMat: mats.rust });
+env.flood(0, -107.4, 8.6, 0, -100, { intensity: 260 });
+env.workLamp(-11.2, 2.4, -14.7);
+env.workLamp(9, 2.4, -21.3);
+env.workLamp(-16, 4.9, -68.7);
+env.workLamp(12, 4.9, -82.7);
+env.workLamp(-4, 2.4, -78.7);
+
 const player = new Player(camera, level);
-const drones = new Drones(scene, level);
+const drones = new Drones(scene, level, makeDroneFactory(assets.models.drone));
 const rifle = new Rifle(camera, level, drones);
-const hud = new Hud(document.body);
 const game = new Game({ level, player, drones, rifle, hud });
+const view = new ViewModel(assets.models.rifle, env.envMap);
+const post = makeComposer(renderer, scene, camera, view.scene, view.camera);
+hud.el('prompt').textContent = 'Click to play';
 
 // Simple tracer beam (M3 adds muzzle flash, sparks, scorch decals).
 const tracers = [];
@@ -62,7 +93,8 @@ function addTracer(from, to) {
 }
 rifle.events.onFire = (origin, dir, hit) => {
   // Start the beam at the rifle muzzle (bottom right of the view), not the eye.
-  const muzzle = new THREE.Vector3(0.22, -0.2, -0.7).applyMatrix4(camera.matrixWorld);
+  // The rifle is drawn with its own camera; map its muzzle into the world camera's view.
+  const muzzle = view.muzzleView().applyMatrix4(camera.matrixWorld);
   addTracer(muzzle, hit.point);
   if (hit.drone) hud.hitMarker();
 };
@@ -106,6 +138,8 @@ addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  view.resize(camera.aspect);
+  post.setSize(window.innerWidth, window.innerHeight);
 });
 
 // ---------- GPU check (plan 6.3) and F3 debug overlay ----------
@@ -132,7 +166,10 @@ function step(dt) {
     if (t.life <= 0) { scene.remove(t.m); t.m.geometry.dispose(); tracers.splice(i, 1); }
   }
   hud.update(dt, player, rifle);
-  renderer.render(scene, camera);
+  view.update(dt, player, rifle);
+  env.update(dt, camera);
+  renderer.info.reset();
+  post.render(env.time);
 }
 
 let last = performance.now();
@@ -154,4 +191,4 @@ if (MODE === 'play') {
 }
 
 // Handles for test scripts (autotest and trailer modes are added in step 6 / step 12).
-window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes };
+window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes, env, view, post };

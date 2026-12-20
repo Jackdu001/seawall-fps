@@ -11,7 +11,7 @@ export const CFG = {
     damage: 34, range: 200, spread: 0.0035,
   },
   drone: {
-    health: 100, radius: 0.9, speed: 6.5, hoverMin: 3.5, hoverMax: 8.5,
+    health: 100, radius: 1.1, speed: 6.5, hoverMin: 3.5, hoverMax: 8.5,
     keepMin: 10, keepMax: 24, fireMin: 1.3, fireMax: 2.4,
     boltSpeed: 32, boltDamage: 7, boltRadius: 0.25, sight: 70,
   },

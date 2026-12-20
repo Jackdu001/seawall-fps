@@ -1,4 +1,4 @@
-Step 4 of 15: build the game. M1 (gray box) DONE; next M2 (look pass).
+Step 4 of 15: build the game. M1 (gray box) and M2 (look pass) DONE; next M3 (feel pass).
 
 # PROGRESS
 
@@ -8,7 +8,7 @@ Step 4 of 15: build the game. M1 (gray box) DONE; next M2 (look pass).
   - Sketchfab token: DONE. `node tools/sketchfab-token-check.js` signs in OK (32-character token; prints only the account name, never the token). `.env` stays git-ignored.
   - GPU: DONE. Before Jack's setting, Chrome used `ANGLE (Intel, Intel(R) Arc(TM) Graphics ... D3D11)`. After it: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860) Direct3D11 ...)`, checked with `node tools/gpu-check.js` (exit 0 = NVIDIA). Windows sleep set to Never on power; Claude app "Keep computer awake" on.
 - Step 3 (assets): DONE 2026-12-19. Jack's picks: rifle 1, drone 1 (Buster Drone), crane 1, radar 3, container 3, uplink 1, music 3. Everything downloaded, pool check PASS, all credited.
-- Step 4 (build): M1 gray box DONE and tested (`node tools/flow-test.js`: all PASS). Next: M2 look pass.
+- Step 4 (build): M1 gray box and M2 look pass DONE and tested (`node tools/flow-test.js`: all PASS). Next: M3 feel pass.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -62,5 +62,12 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Code in `src/`: `config.js` (all tuning), `rng.js` (mulberry32, `?seed=`, default 7), `level.js` (dock 60 x 120 m, 12 containers incl. stacks, crates, barriers, raised east walkway with stairs and railings, UPLINK building with a 6 m sliding door, gray-box cranes and radar masts; every solid = an axis-aligned Box3 collider), `player.js` (cylinder vs boxes, step-up 0.45 m, ceiling check, footstep callback with surface kind), `drones.js` (hover points 10 to 24 m from the player, strafe, line-of-sight check, bolts as projectiles, sphere hit test), `weapon.js` (hitscan vs drone spheres + boxes, 30-round mag, 0.11 s per shot, auto-reload), `hud.js` (HUD corners, crosshair, hit marker, damage vignette, start/win/lose/paused screens, caption, F3 debug), `game.js` (wave1 4 drones -> reach door -> wave2 3+2 drones, 60 s defend -> win; 0 health -> lose), `main.js` (renderer: ACES, sRGB, pixel ratio 1, PCF soft shadows; input with pointer lock; `step(dt)` advances everything by a fixed dt, exposed as `window.__game.step`).
 - Checks: `node tools/smoke.js` (screenshot, GPU = RTX 4070, no errors after adding an empty favicon), `node tools/flow-test.js`: wave 1 cleared (4 kills) -> reach -> wave 2 at the door -> win after exactly 60 s (9 kills), door opens; standing still -> lose at 12 s; container blocks the player; stairs lead onto the walkway; no console errors.
 - Note: sound files live in `audio/pool/` (plan path), outside `public/`. Vite dev serves them fine; a production build would need a copy step. `npm run dev` is the way to play, so left as is.
+
+### 2026-12-19, step 4: M2 look pass
+- New code: `assets.js` (loads all models, PBR sets, HDRI; ~2.3 s), `env.js` (HDRI sky dome tinted steel-blue and faded into the fog colour, PMREM env map from the same sky, FogExp2 0.0145, sea with two scrolling copies of a generated tileable normal map, 9000 rain streaks moved in the vertex shader, 22 mist sprites, 5 floodlights with additive light-shaft cones, 5 warm work lamps, blinking red beacons, wet-deck puddle shader), `decals.js` (canvas stencil codes with bridges and wear; paint patches over the container logo), `props.js` (bounding-box fit of each model into its collider box, cranes/radars on concrete platforms over the sea, bunker model behind the uplink building, drone recolour), `viewmodel.js` (rifle in its own scene and depth pass, sway/kick/look-lag), `post.js` (bloom, OutputPass, SMAA, vignette + grain).
+- Shadows: the moon and one floodlight (2 shadow lights, plan limit). three.js r187 removed PCFSoftShadowMap, so PCFShadowMap is used.
+- Model notes: the Buster Drone has 2 big fans, not 4 ring rotors; the fan housings glow orange so they read as the plan's ring rotors (Jack picked this model). The uplink "Sci-fi Bunker" model is a long concrete section, so it frames the code-built UPLINK building from behind instead of being the building. The rifle's cyan glow is its own emissive parts plus a small added cell.
+- Fixed while checking: a bounding-box bug in `props.js` (a shared temp box) that off-centred some models.
+- Checks: `node tools/look.js <dir>` screenshots 7 spots: no console errors, 7 to 9 ms per frame at 1920x1080 on the RTX 4070 (about 1,200 draw calls, 1.1 M triangles). Flow test: all PASS.
 
 - Plan concern noted for later: step 14 check B (SSIM >= 0.97 per frame) may fail on grainy frames from yuv420p/CRF 18 even when frames are in order. If so, try CRF 14 to 16 before treating it as a real fault.
