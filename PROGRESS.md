@@ -1,4 +1,4 @@
-Step 7 of 15 DONE (robot play). Next: step 8 of 15, check (shot-checker).
+Step 8 of 15 DONE (check: shot-checker round 1 = FIX). Next: step 9 of 15, fix.
 
 # PROGRESS
 
@@ -12,11 +12,14 @@ Step 7 of 15 DONE (robot play). Next: step 8 of 15, check (shot-checker).
 - Step 5 (run it): DONE 2026-12-20. Vite serves the game, Chrome runs it on the RTX 4070, no console errors.
 - Step 6 (test script): DONE 2026-12-20. `?autotest=1` mode with 6 camera spots and a walk-and-shoot route; `npm run shots` writes screenshots and a report to `shots/`.
 - Step 7 (robot play): DONE 2026-12-20. `npm run shots` ran clean except one known FAIL (a drone flies through the uplink building); shots ready for step 8.
+- Step 8 (check): DONE 2026-12-20. Shot-checker round 1: VERDICT FIX, 3 MAJOR problems, all confirmed by me; added to the step 9 list below.
 
 ## To fix in step 9 (all before any trailer work)
 1. Drone flies through the uplink building (found by the robot in step 6/7; `npm run shots` FAIL).
 2. Jack (2026-12-20, voice): walking UP the stairs feels very glitchy. Walking on the deck or on the walkway is fine. Likely cause: each stair step lifts the camera 0.3 m in one frame (the player snaps up a step), so the view jerks 8 times on the way up. Plan: smooth the camera height over a short time when stepping up, and check it with a stair test that measures the camera's height jumps per frame.
-3. Jack (2026-12-20, voice): the whole screen is too foggy and too rainy; it makes it feel glitchy. He wants to see further and smoother, with the lights reading better. Plan: thinner fog, fewer and fainter rain streaks, less mist, while keeping the blue-dusk mood (plan section 2 asks for thick fog that hides the far end, so dial it down rather than remove it). Show Jack before/after screenshots.
+3. Jack (2026-12-20, voice): the whole screen is too foggy and too rainy; it makes it feel glitchy. He wants to see further and smoother, with the lights reading better. Plan: thinner fog, fewer and fainter rain streaks, less mist, while keeping the blue-dusk mood (plan section 2 asks for thick fog that hides the far end, so dial it down rather than remove it). Show Jack before/after screenshots. The shot-checker flagged the same thing in round 1 (MAJOR 3: rain too heavy, streaks over the HUD; suggests half the streaks, shorter, opacity 0.25 to 0.35, none in the first 1 to 2 m, a little less haze, keep the distance fog).
+4. Shot-checker round 1, MAJOR 1: drones don't match plan section 2. Rotor rings are flat pale cream with black blades and no orange glow; bodies read dark maroon/brown, not red (`02_walkway`, `03_firing_drone`, `05_hud_combat`). Fix: orange glow on the rotor rings strong enough for bloom, a clearer red body.
+5. Shot-checker round 1, MAJOR 2: muzzle flash far too big. It covers the lower-right quarter, hides the rifle and its cyan glow, floods nearby surfaces orange and tints the sky (`03`, `05`). Fix: smaller flash sprite, a weaker, shorter-range flash light, fade within 1 to 2 frames.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -30,7 +33,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 5 | Run it | done |
 | 6 | Write the test script | done |
 | 7 | Robot play | done |
-| 8 | Check (shot-checker) | pending |
+| 8 | Check (shot-checker) | done (round 1: FIX) |
 | 9 | Fix | pending |
 | 10 | Stop and ask | pending |
 | 11 | Jack's go-ahead | pending |
@@ -126,3 +129,11 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Walk: all 14 waypoints in 56.6 s, never stuck, never inside a box, wave 1 cleared at 8.4 s, wave 2 at 31.3 s, 9 kills (27 hits from 28 shots), drones fired 4 shots (1 hit, 7 damage). The same seed gives the same walk every run.
 - Frame times on the route (8,127 frames): average 6.94 ms, median 8.3, 95% 8.7, 99% 12.6, worst 20.9; 8 frames over 16.7 ms, none over 33.3. The unexplained 10x slowdown from M4 did not show up (GPU was at 31% from something else just before the run, so not sure it is gone for good).
 - My own look at the shots: dusk blue, fog, rain, cranes, wet deck, stencil codes, HUD and rifle glow all present. Left for the shot-checker to judge with fresh eyes (step 8); not changed here.
+
+### 2026-12-20, step 8: check (DONE)
+- Shot-checker (called by name) reviewed round 1 (`shots/01` to `06`, `report.md`, `errors.log`). VERDICT: FIX.
+  - ERRORS: no console errors. Frame times average 6.94 ms, 95% 8.7 ms; it notes 8 spike frames over 16.7 ms (worst 20.9). Plan 7.2's rule is the average, which passes, so I treat the spikes as watch-only. Also the known drone-in-`uplink_lintel` FAIL.
+  - MAJOR 1: drones not red with glowing orange rotors (cream rotor rings, dark maroon body). MAJOR 2: muzzle flash far too big, hides the rifle. MAJOR 3: rain too heavy plus thick haze; noisy, not moody (same as Jack's note).
+  - MINOR: the uplink door opening barely reads (`06`); dark oval blobs on the lit deck in front of the door (`06`); the deck stencil "N-04" looks doubled or smeared (`05`, `04`); the crane behind the top-left HUD text lowers its contrast; the rifle reads mostly dark blue with little orange-red armour.
+  - Worst two by its ranking: `05_hud_combat.png`, `03_firing_drone.png`.
+- My check (plan 7.2): opened `05` and `03` myself. I agree with all 3 MAJOR: the rotors are cream/beige with black fan blades and no glow; the flash covers the lower-right quarter and the rifle; the rain streaks run over everything. (In `03` the near drone looks white because the shot just hit it; that is the hit flash, as planned.) MINOR items are logged, not fixed unless cheap (plan: MINOR alone never keeps the loop going).
