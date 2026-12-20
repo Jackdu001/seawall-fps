@@ -1,4 +1,4 @@
-Step 13 of 15 DONE (soundtrack mixed: trailer_audio.wav, exactly 25 s). Next: step 14, stitch trailer_video.mp4 and run the picture checks, then step 15.
+Step 14 of 15 IN PROGRESS: trailer_video.mp4 stitched, picture checks A and B PASS. Next: shot-checker on trailer_check/frames/ (check C), then step 15.
 
 # PROGRESS
 
@@ -283,3 +283,7 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 ### 2026-12-20, step 13 (DONE): soundtrack mixed
 - `node trailer/mix.js`: 85 events, 0 dropped by the cap. `trailer_sfx.wav`, `trailer_music.wav`, `trailer_audio.wav`, each exactly 25.000 s, 48 kHz stereo.
 - Three FFmpeg problems fixed on the way: this FFmpeg (8) no longer has `-filter_complex_script` (now `-/filter_complex <file>`); the plan's one-input-per-file + `asplit` graph stalled for good at about 19 s of output (twice), so each event now has its own input (same mix); endless `-stream_loop` inputs stalled the full mix near the end, so the ambience and music (both longer than 25 s) are read once and the 5 s rotor hum loops inside the graph (`aloop`); padding is `apad=whole_dur=25` plus `-t 25`.
+
+### 2026-12-20, step 14: stitched, checks A and B PASS
+- Stitched with crf 12 (`ffmpeg -framerate 60 -i trailer_frames/%05d.png -c:v libx264 -preset slow -pix_fmt yuv420p -crf 12 -r 60 -an trailer_video.mp4`, 242 MB). The plan's crf 18 failed check B (frames scored 0.94 to 0.96 against their PNGs, limit 0.97): the film grain and rain are fine noise that compression smooths away. Order was right all along: each frame scored 0.947 against its own PNG and 0.907 against the next one. Kept the check at 0.97 and raised the quality instead (crf 14 still failed at 0.962).
+- `node tools/trailer-check.js picture`: ALL PASS. 1,500 frames = 1,500 PNGs, 60 fps, 1920x1080, 25.000 s; every frame SSIM >= 0.97 (lowest 0.975 at frame 324). 50 frames extracted to `trailer_check/frames/` for check C.
