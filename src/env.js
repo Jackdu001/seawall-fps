@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from './rng.js';
 
-export const FOG_DENSITY = 0.0055; // step 9 (Jack: too foggy, 3 times): was 0.0145, then 0.011, then 0.0085.
+export const FOG_DENSITY = 0.011; // step 9: Jack chose the first-fix level (was 0.0145; tried 0.0085 and 0.0055, then went back to 0.011).
 const deco = mulberry32(4242); // decoration-only random numbers (keeps the game RNG untouched)
 
 export class Env {
@@ -25,7 +25,7 @@ export class Env {
           vec3 d = normalize(vDir);
           vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
           vec3 c = texture2D(hdr, uv).rgb * tint * exposure;
-          c = mix(fogColor, c, smoothstep(0.0, 0.1, d.y)); // step 9: thinner horizon haze (was 0.32, then 0.2)
+          c = mix(fogColor, c, smoothstep(0.0, 0.32, d.y)); // step 9: first-fix level (tried 0.2 and 0.1)
           gl_FragColor = vec4(c, 1.0);
         }`,
       side: THREE.BackSide, depthWrite: false, fog: false,
@@ -128,7 +128,7 @@ export class Env {
     const tex = softCloudTexture(256);
     this.mist = [];
     for (let i = 0; i < 22; i++) {
-      const mat = new THREE.SpriteMaterial({ map: tex, color: 0x8aa0b8, transparent: true, opacity: 0.015 + deco() * 0.02, depthWrite: false, fog: true });
+      const mat = new THREE.SpriteMaterial({ map: tex, color: 0x8aa0b8, transparent: true, opacity: 0.04 + deco() * 0.05, depthWrite: false, fog: true });
       const s = new THREE.Sprite(mat);
       const w = 22 + deco() * 18;
       s.scale.set(w, w * 0.35, 1);

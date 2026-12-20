@@ -1,4 +1,4 @@
-Step 9 of 15 DONE (fix round 1: all 5 problems fixed; Jack approved rain, drones, flash, stairs and the fog at 0.0055). Next: rerun `npm run shots` (fog changed since round 2), then the shot-checker round 2, per the M5 loop.
+Step 9 of 15 DONE (fix round 1: all 5 problems fixed; Jack approved rain, drones, flash and stairs, and chose the first-fix fog level, 0.011). Next: rerun `npm run shots` (fog changed since round 2), then the shot-checker round 2, per the M5 loop.
 
 # PROGRESS
 
@@ -157,3 +157,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 ### 2026-12-20, step 9: fog, third pass
 - Jack: the second fog pass looked too close to the first; wants clearly less. Fog 0.0085 -> 0.0055 (round 1 was 0.0145), mist sprites half again (0.015 to 0.035), horizon haze blend 0.2 -> 0.1. Pictures `shots_quick/fog3_*.png` sent. Waiting on Jack's OK.
 - Jack (voice): "this right now is good. I like it." Fog level 0.0055 approved. Note: this is clearer than plan section 2's "thick fog that hides the far end"; Jack's call, told him the trade-off.
+### 2026-12-20, step 9: fog back to the first-fix level
+- Jack (after the compact): "actually I want to go back to round one fog level", then picked "The first fix" (not the original 0.0145).
+- `src/env.js`: fog 0.011, horizon blend 0.32, mist opacity 0.04 + 0.05, the same values as commit 699db82. The rain stays at the approved fixed level (4200 streaks, opacity 0.2, none in the first 2 m).
+- Check: `node tools/spots.js shots_quick/fog_back` took all 6 spots, no console errors; `01_dock_overview` shows the first-fix look.
