@@ -2,6 +2,8 @@
 // buffer) so it never pokes into walls. Jack's rifle model, muzzle turned to -Z.
 import * as THREE from 'three';
 
+const PANEL_LUM = [0.25, 0.5]; // linear brightness range that counts as a light armour plate
+
 export class ViewModel {
   constructor(gltf, envMap) {
     this.scene = new THREE.Scene();
@@ -23,6 +25,24 @@ export class ViewModel {
       // Gunmetal body with a cyan energy glow on the emissive parts.
       if (m.emissiveMap) { m.emissive.setRGB(0.25, 0.85, 1.0); m.emissiveIntensity = 1.2; }
       m.envMapIntensity = 1.0;
+      // Step 9 round 2 (plan: orange-red armour panels): the model's light-grey plates reflected the
+      // blue dusk and read as dark blue. Tint the light, grey (unsaturated) texels orange-red and make
+      // them less metallic so the colour shows; dark gunmetal parts and coloured details stay as they are.
+      m.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <map_fragment>', `#include <map_fragment>
+            float rLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            float rSat = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b) - min(min(diffuseColor.r, diffuseColor.g), diffuseColor.b);
+            float rPanel = smoothstep(${PANEL_LUM[0].toFixed(2)}, ${PANEL_LUM[1].toFixed(2)}, rLum) * (1.0 - smoothstep(0.08, 0.2, rSat));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.17, 0.05) * (0.55 + 0.6 * rLum), rPanel);`)
+          .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+            metalnessFactor = mix(metalnessFactor, 0.25, rPanel);`)
+          // The model's glowing lines and scope dots are green in its texture: show them as cyan energy.
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+            float eGlow = max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b));
+            totalEmissiveRadiance = vec3(0.25, 0.85, 1.0) * eGlow * 1.5;`);
+      };
+      m.customProgramCacheKey = () => 'rifle-panels';
     });
     // Measure, turn (muzzle to -Z), scale to 0.95 m long, and centre.
     const turn = new THREE.Group();

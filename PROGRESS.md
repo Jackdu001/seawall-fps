@@ -1,4 +1,4 @@
-Step 9 of 15 DONE (fix round 2: floor text, door and gun beam fixed, at Jack's request). Next: round 3, step 7 `npm run shots`, then step 8 with the shot-checker (now on Sonnet 5.5); one more PASS round ends the loop.
+Step 9 of 15 DONE (fix round 2: all 5 minor items fixed, at Jack's request). Next: round 3, step 7 `npm run shots`, then step 8 with the shot-checker (now on Sonnet 5.5); one more PASS round ends the loop.
 
 # PROGRESS
 
@@ -35,7 +35,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 6 | Write the test script | done |
 | 7 | Robot play | done (round 2: PASS) |
 | 8 | Check (shot-checker) | done (round 1: FIX, round 2: PASS) |
-| 9 | Fix | round 1 done (5 of 5 fixed); round 2 done (3 minor fixed) |
+| 9 | Fix | round 1 done (5 of 5 fixed); round 2 done (5 minor fixed) |
 | 10 | Stop and ask | pending |
 | 11 | Jack's go-ahead | pending |
 | 12 | Render frames | pending |
@@ -179,9 +179,12 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
   5. The rifle reads mostly dark blue; little orange-red, small cyan strip. Also no clear dark smoke in the 04 explosion (not sure; could be capture timing).
 - M5 loop: round 1 FIX, round 2 PASS. One more PASS round in a row is needed before step 10.
 ### 2026-12-20, step 9: fix, round 2 (Jack: "Fix them first")
-Fixed MINOR items 1 to 3 from the round-2 check. Items 4 (crane behind the HUD text) and 5 (rifle mostly dark blue) are left open.
+Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them now" for items 4 and 5 too (see below).
 - **Smeared "N-04" floor text.** Cause: the stencil gap cut through the middle of every letter in `0468ABDOPQR9`, so a cut "4" read as two letters ("N-0B4E"). Fix (`src/decals.js`): only `0ADOPQR` get a gap, and it is thinner (0.04 of the letter size, was 0.06). It now reads "N-04".
 - **Door hard to see.** Fix (`src/decals.js`, `addDoorFrame`): yellow-black hazard posts and a beam around the opening, an amber light bar above it, and a glowing equipment-rack panel on the inside back wall that shows once the door slides open. All glow comes from the materials, so no new lights and no extra shader cost.
 - **Dark blob by the door.** It is a rain puddle (`makeWet` in `src/env.js`): very dark and mirror-smooth, so under the lamp it read as a black hole. Puddles are now less dark (0.42 of the deck colour, was 0.28) and a little less smooth (0.07, was 0.035), so they still look wet but not black.
 - **Gun beam started in mid-air.** Cause: the rifle is drawn with a 58 degree camera and the world with a 72 degree one, so the muzzle point landed about 100 px off on screen. Fix (`src/main.js`): find where the muzzle shows in the rifle view and start the beam on that line, 1.2 m out. The beam also tapers to a thin end at the gun (`src/fx.js`).
 - Checks: new `tools/closeup.js` (screenshots from any spot) and `tools/spots.js` show all three fixed, no console errors. `node tools/flow-test.js` PASS 8 of 8. `npx vite build` OK. Comparisons in `shots_quick/r2fix/compare_*.png` (local only).
+- **Crane behind the top-left text** (Jack: "Fix them now", before round 3). Fix (`src/style.css`): a soft dark wash fades out from the top-left corner behind the text, plus a stronger text shadow. Subtle: no visible box.
+- **Rifle mostly dark blue.** Cause: the model's light-grey plates reflect the blue dusk. Fix (`src/viewmodel.js`, shader tweak): light grey texels are tinted orange-red and made less metallic, so the plates and trim read orange-red. The model's green glowing lines and scope dots now show as cyan. Tried a longer cyan strip on the near side: first it washed the gun out with glow, then it floated beside the gun (the model is not centred), so the strip stays where it was.
+- Checks: `tools/spots.js` before/after pictures (`shots_quick/rifle4/`, local only), no console errors. `node tools/flow-test.js` PASS. `npx vite build` OK.
