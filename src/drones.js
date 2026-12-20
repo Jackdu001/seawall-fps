@@ -127,7 +127,8 @@ export class Drones {
     for (const d of this.list) {
       if (!d.alive) continue;
       d.retarget -= dt;
-      if (d.retarget <= 0 || d.pos.distanceTo(d.target) < 1) this.pickTarget(d, player.pos);
+      // d.pinned: held in place by the autotest camera spots (step 6); never set in normal play.
+      if (!d.pinned && (d.retarget <= 0 || d.pos.distanceTo(d.target) < 1)) this.pickTarget(d, player.pos);
       // Steer toward the hover point with a sideways strafe, smoothly.
       tmp.subVectors(d.target, d.pos);
       const dist = tmp.length();

@@ -1,4 +1,4 @@
-Step 5 of 15 DONE (run it). Next: step 6 of 15, write the test script.
+Step 6 of 15 DONE (write the test script). Next: step 7 of 15, robot play (`npm run shots`).
 
 # PROGRESS
 
@@ -10,6 +10,7 @@ Step 5 of 15 DONE (run it). Next: step 6 of 15, write the test script.
 - Step 3 (assets): DONE 2026-12-19. Jack's picks: rifle 1, drone 1 (Buster Drone), crane 1, radar 3, container 3, uplink 1, music 3. Everything downloaded, pool check PASS, all credited.
 - Step 4 (build): DONE 2026-12-20. M1 gray box, M2 look pass, M3 feel pass and M4 speed + bug pass all done and tested (flow, pause, bob and stress tests PASS; Jack played and checked the sound and feel).
 - Step 5 (run it): DONE 2026-12-20. Vite serves the game, Chrome runs it on the RTX 4070, no console errors.
+- Step 6 (test script): DONE 2026-12-20. `?autotest=1` mode with 6 camera spots and a walk-and-shoot route; `npm run shots` writes screenshots and a report to `shots/`.
 
 ## Step list (15 steps, plan section 0)
 On-screen list note: the app's task list holds at most 12 items, so steps 12 to 15 (trailer) share one item until step 12 starts, then the list shifts to show them one per item. All 15 steps are tracked here.
@@ -21,7 +22,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 3 | Get the assets | done |
 | 4 | Build the game (M1 to M4) | done |
 | 5 | Run it | done |
-| 6 | Write the test script | pending |
+| 6 | Write the test script | done |
 | 7 | Robot play | pending |
 | 8 | Check (shot-checker) | pending |
 | 9 | Fix | pending |
@@ -101,3 +102,14 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Idle on the start screen: 852 draw calls, 0.7 M triangles, average 5.0 ms per frame, 95th percentile 8.4 ms.
 - `node tools/smoke.js`: walk + fire 3 s, then aim at a drone: state wave1, health 100, rifle reloading, no console errors; screenshot shows rain, dock, containers with our codes, crane, HUD and rifle.
 - `npx vite build` works (one 775 kB script file; Vite warns it is over 500 kB, harmless for a local game).
+
+### 2026-12-20, step 6: write the test script (DONE)
+- `src/autotest.js` (used only with `?autotest=1`; no start screen, no pointer lock):
+  - 6 camera spots copying the reference framings: `01_dock_overview` (top of the east stairs, across the dock to the cranes in fog), `02_walkway` (along the walkway and railings), `03_firing_drone` (shooting a drone 7 m away), `04_drone_explosion` (the kill shot, captured mid-blast), `05_hud_combat` (3 drones in view, health 64, ammo 17, damage edge), `06_uplink_door` (door sliding open, "Defend the uplink", timer). Each spot: reset with seed 7, let the scene run 1 s, fire once, wait 1 s, capture. The 3 action spots capture sooner (2 frames after the shot; 14 frames for the explosion) so the shot or blast is still on screen. Time is stepped by hand here, so captures land on the same moment every run.
+  - Walk-and-shoot route on the real frame loop: 14 waypoints from the start, up the east stairs, along the walkway and back, through the container lanes, to the uplink door; shoots drones in sight; waits for wave 1 to clear; defends at the door 25 s (the full 60 s and the win are in `tools/flow-test.js`). Health kept at 35 or more so the route finishes; damage is still counted.
+  - It logs: stuck spots (no progress in 2.5 s), the player inside a solid box, off the map, drone shots and hits on the player, robot hits and kills, drones inside solid boxes or below 2 m, every frame time, and any errors.
+- `src/drones.js`: drones can be pinned in place (`d.pinned`) for the camera spots; never set in normal play.
+- `tools/shots.js` = `npm run shots`: headed Chrome with the plan's flags, 1920x1080, `?autotest=1`; deletes the old `shots/` files, saves the 6 PNGs, `report.md` (checks, frame times, walk log), `errors.log`, `report.json`. Exit code 0 only if every check passes. `shots/` stays local (git-ignored).
+- Dry runs (2): load 9.2 s on the RTX 4070, no console errors, route walked to the end (14 of 14 waypoints, never stuck, never inside a box), wave 1 cleared, wave 2 started, 9 kills, 27 hits from 28 shots. Frame times on the route: average 6.6 and 8.3 ms, 95% 8.5 and 12.6 ms, worst 58 ms (2 to 4 frames over 33 ms per run).
+- Test bugs fixed during the dry run: the "inside a box" check flagged the player stepping up the stairs (a step edge is meant to be touched; now boxes no taller than a step are skipped); smoke from the explosion spot drifted into the next shot (spots now let old effects burn out).
+- Real problem the robot found (for step 9, not fixed yet): a wave-2 drone flew through the uplink building (inside `uplink_lintel` at 34.4 s). Drones don't collide with anything; the wave-2 spawn behind the building (0, 16, -135) sends them through it. `npm run shots` reports it as a FAIL.

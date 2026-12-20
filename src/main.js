@@ -15,6 +15,7 @@ import { ViewModel } from './viewmodel.js';
 import { makeComposer } from './post.js';
 import { Fx } from './fx.js';
 import { Audio } from './audio.js';
+import { AutoTest } from './autotest.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.has('trailer') ? 'trailer' : params.has('autotest') ? 'autotest' : 'play';
@@ -213,6 +214,7 @@ const frameTimes = [];
 // ---------- main loop ----------
 // step(dt) advances the whole simulation by dt seconds and renders one frame.
 function step(dt) {
+  autotest?.update(dt); // ?autotest=1: the robot's hands on the controls (no-op unless walking)
   if (!paused) {
     player.update(dt);
     rifle.update(dt, player.alive && game.state !== 'win');
@@ -235,6 +237,7 @@ function frame(now) {
   // timestamp from before 'last', and a negative step ran timers backwards (M4 bug: stuck glare at start).
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   frameTimes.push(Math.max(0, now - last));
+  autotest?.onFrame(Math.max(0, now - last));
   if (frameTimes.length > 120) frameTimes.shift();
   last = now;
   step(dt);
@@ -244,10 +247,20 @@ function frame(now) {
   }
 }
 
+// ?autotest=1 (plan 7.1): skip the start screen and pointer lock; tools/shots.js drives the game.
+// setLoop(false) stops the real frame loop so the camera spots can step time by hand.
+const setLoop = (on) => { last = performance.now(); renderer.setAnimationLoop(on ? frame : null); };
+const autotest = MODE === 'autotest' ? new AutoTest({ game, player, drones, rifle, level, hud, camera, step, setLoop, fx }) : null;
+
 if (MODE === 'play') {
   hud.showScreen('start');
   renderer.setAnimationLoop(frame);
 }
+if (MODE === 'autotest') {
+  hud.hideScreen();
+  game.begin();
+  setLoop(true);
+}
 
-// Handles for test scripts (autotest and trailer modes are added in step 6 / step 12).
-window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes, env, view, post, fx, audio };
+// Handles for test scripts (the trailer mode is added in step 12).
+window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes, env, view, post, fx, audio, autotest };
