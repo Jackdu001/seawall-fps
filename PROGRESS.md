@@ -1,4 +1,4 @@
-Step 4 of 15: build the game. M1 (gray box) and M2 (look pass) DONE; next M3 (feel pass).
+Step 4 of 15: build the game. M1 (gray box) and M2 (look pass) DONE; M3 (feel pass) in progress.
 
 # PROGRESS
 
@@ -71,3 +71,8 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 - Checks: `node tools/look.js <dir>` screenshots 7 spots: no console errors, 7 to 9 ms per frame at 1920x1080 on the RTX 4070 (about 1,200 draw calls, 1.1 M triangles). Flow test: all PASS.
 
 - Plan concern noted for later: step 14 check B (SSIM >= 0.97 per frame) may fail on grainy frames from yuv420p/CRF 18 even when frames are in order. If so, try CRF 14 to 16 before treating it as a real fault.
+
+### 2026-12-19, step 4: M3 feel pass (in progress, where to resume)
+- Written, not yet wired into the game: `src/audio.js` (Web Audio from `audio/pool`, starts on the play click, distance + pan, 3 rotor-hum loops on the nearest drones, ambience loop, `onPlay` hook for the step 12 sound log) and `src/fx.js` (tracers, muzzle flash sprite + lights, sparks, scorch decals, ejected heat shells, explosions with fire, smoke, debris and a light, wreck smoke).
+- Next: in `main.js` create `Fx` and `Audio`, call `audio.start()` on the play click, hook rifle/drone/player events (shot, reload, shell tink, footsteps, impacts, enemy hit/death, explosion, drone shot); in `drones.js` make killed drones fall as smoking wrecks instead of vanishing; then run `node tools/look.js` and `node tools/flow-test.js`, commit "M3: feel pass", then M4 (60 fps and bug pass).
+
