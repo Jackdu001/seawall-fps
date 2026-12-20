@@ -16,6 +16,7 @@ import { makeComposer } from './post.js';
 import { Fx } from './fx.js';
 import { Audio } from './audio.js';
 import { AutoTest } from './autotest.js';
+import { Trailer } from './trailer.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.has('trailer') ? 'trailer' : params.has('autotest') ? 'autotest' : 'play';
@@ -216,6 +217,7 @@ const dbg = gl.getExtension('WEBGL_debug_renderer_info');
 const gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown';
 console.log('[GPU]', gpu);
 let showDebug = false, paused = false, humsQuiet = false;
+const hooks = { afterSim: null };
 const frameTimes = [];
 
 // ---------- main loop ----------
@@ -228,6 +230,7 @@ function step(dt) {
     drones.update(dt, player);
     game.update(dt);
   }
+  hooks.afterSim?.(); // ?trailer=1: scripted camera and drone moves for this frame
   if (!paused) fx.update(dt); // effects freeze with the game when paused
   if (paused) { if (audio.ready && !humsQuiet) { audio.silenceHums(); humsQuiet = true; } } // M4: hum went on while paused
   else if (game.state !== 'win' && game.state !== 'lose') { audio.updateHums(drones.list, listener()); humsQuiet = false; }
@@ -268,6 +271,16 @@ if (MODE === 'autotest') {
   game.begin();
   setLoop(true);
 }
+// ?trailer=1 (plan 10.2): no frame loop, no live sound. tools/trailer-render.js calls
+// window.trailerStep() once per frame and screenshots the result.
+let trailer = null;
+if (MODE === 'trailer') {
+  await audio.loadList();
+  hud.hideScreen();
+  game.begin();
+  trailer = new Trailer({ game, player, drones, rifle, level, hud, camera, step, fx, audio, view, hooks });
+  window.trailerStep = (start) => trailer.stepTo(start);
+}
 
-// Handles for test scripts (the trailer mode is added in step 12).
-window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes, env, view, post, fx, audio, autotest };
+// Handles for test scripts.
+window.__game = { game, player, drones, rifle, level, hud, camera, scene, renderer, step, gpu, MODE, frameTimes, env, view, post, fx, audio, autotest, trailer };

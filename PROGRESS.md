@@ -1,4 +1,4 @@
-Step 11 of 15 DONE (Jack's go-ahead for the trailer). Next: step 12, build trailer mode (?trailer=1, scripted timeline, sound log), then render 1,500 frames. Each piece is committed and logged here as it finishes.
+Step 12 of 15 IN PROGRESS: trailer mode and the 7-shot timeline are built and committed. Next: run `node tools/trailer-render.js` (all 1,500 frames; restart-safe), then steps 13 to 15.
 
 # PROGRESS
 
@@ -262,3 +262,10 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 ### 2026-12-20, step 10/11: Jack's go-ahead for the trailer
 - Asked "Keep polishing, or make the trailer?" after round 5. Jack (voice, own words): "I'm giving you go ahead to start making the trailer", and asked that each piece be committed and logged as it finishes, so if the usage limit stops the work, the next session can reread this file and carry on.
 - Jack was going to bed with about 30% of the 5-hour limit left, so expect the work to stop partway. To resume: read the latest "trailer" entries below and continue from the first step not marked DONE.
+
+### 2026-12-20, step 12 (part 1 DONE): trailer mode and timeline
+- `?trailer=1` (`src/trailer.js`, hooked into `src/main.js`): no frame loop and no live sound. `window.trailerStep()` advances exactly 1/60 s and renders one frame; `trailerStep(n)` first fast-forwards to frame n (same simulation, so a stopped render can restart). CSS fades are switched off in this mode (they ran on the real clock) and captions and fades are set per frame instead.
+- Sound log: `src/audio.js` has a log-only mode (`loadList()`): same variant choice, volume and pan maths as live play, pushed to `window.__soundLog` as `{frame, sound, file, volume, pan, rate}`.
+- `trailer/timeline.js`: the 7 shots of plan section 10 keyed by frame (dock push-in 0-239, walkway 240-449, drones rise 450-659, firefight 660-899 with one reload, close-up kill 900-1109, uplink door 1110-1319, title card 1320-1499) and the planned sound counts (21 rifle shots, 1 reload, 1 kill).
+- Drone bolts within 4 m of the camera are hidden in trailer mode (they showed as big flat orange smears).
+- `tools/trailer-render.js`: all frames to `trailer_frames/`, or `--preview f1,f2` to `shots_quick/trailer_preview/`. Checks: previews of every shot look right (`shots_quick/trailer_sheet*.png`, local only), no console errors, the same frame rendered in two separate runs is byte-identical. `npx vite build` OK.

@@ -23,6 +23,14 @@ export class Audio {
     this.onPlay = null;  // (category, file, gameTime) for the trailer sound log
     this.hums = [];
     this.muted = false;
+    this.logOnly = false; // trailer mode (plan 10.2): play nothing, report each sound to onLog instead
+    this.onLog = null;    // ({ sound, file, volume, pan, rate, delay })
+  }
+
+  // Trailer mode: only the file lists are needed (no AudioContext, no decoding).
+  async loadList() {
+    this.files = await (await fetch(BASE + 'pool.json')).json();
+    this.logOnly = true;
   }
 
   // Load and decode everything. Needs a user gesture first for the context to run.
@@ -48,7 +56,7 @@ export class Audio {
   }
 
   pick(cat) {
-    const list = this.buffers[cat];
+    const list = this.files[cat];
     if (!list || !list.length) return -1;
     let i = Math.floor(this.rand() * list.length);
     if (list.length > 1 && i === this.last[cat]) i = (i + 1) % list.length;
@@ -58,6 +66,7 @@ export class Audio {
 
   // Play one variant of a category. opts: { at: Vector3 (world position), listener: {pos, yaw}, gain, rate, delay }
   play(cat, opts = {}, gameTime = 0) {
+    if (this.logOnly) return this.log(cat, opts);
     if (!this.ready || this.muted) return;
     const i = this.pick(cat);
     if (i < 0) return;
@@ -83,6 +92,22 @@ export class Audio {
     node.connect(g).connect(this.master);
     src.start(ctx.currentTime + (opts.delay ?? 0));
     this.onPlay?.(cat, this.files[cat][i], gameTime + (opts.delay ?? 0));
+  }
+
+  // Same variant choice, volume and pan maths as play(), but written to the trailer's sound log.
+  log(cat, opts) {
+    const i = this.pick(cat);
+    if (i < 0) return;
+    const rate = (opts.rate ?? 1) * (0.96 + this.rand() * 0.08);
+    let gain = (VOL[cat] ?? 0.5) * (opts.gain ?? 1), pan = 0;
+    if (opts.at && opts.listener) {
+      const L = opts.listener;
+      const dx = opts.at.x - L.pos.x, dz = opts.at.z - L.pos.z, dy = opts.at.y - L.pos.y;
+      const dist = Math.hypot(dx, dy, dz);
+      gain *= 1 / (1 + Math.max(0, dist - 2) * (FALLOFF[cat] ?? 0.07));
+      pan = THREE.MathUtils.clamp((dx * Math.cos(L.yaw) + dz * -Math.sin(L.yaw)) / Math.max(dist, 1), -0.85, 0.85);
+    }
+    this.onLog?.({ sound: cat, file: this.files[cat][i], volume: +Math.min(1, gain).toFixed(4), pan: +pan.toFixed(3), rate: +rate.toFixed(4), delay: opts.delay ?? 0 });
   }
 
   startAmbience() {
