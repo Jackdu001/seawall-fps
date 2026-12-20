@@ -149,6 +149,7 @@ export const SHOTS = [
       T.caption('', 0);
       g.drones.clear();
       g.player.input.f = 0;
+      T.showWorld(false, false); // no rifle ghost or its glints under the title
       g.hud.showScreen('start');
       g.hud.el('prompt').textContent = '';
       g.hud.el('help').textContent = '';

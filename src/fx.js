@@ -19,6 +19,28 @@ function radialTexture(stops) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+// Clumpy smoke: a few soft blobs instead of one smooth disc (the trailer check found a hard round black
+// disc hanging after an explosion). Own seeded generator, so the effects' random sequence is unchanged.
+function smokeTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = mulberry32(4242);
+  for (let i = 0; i < 14; i++) {
+    const a = r() * Math.PI * 2, d = r() * 30, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rad = 18 + r() * 22;
+    const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+    grd.addColorStop(0, 'rgba(255,255,255,0.32)'); grd.addColorStop(0.6, 'rgba(255,255,255,0.12)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  }
+  // Fade the whole thing out towards the edge so no puff ever shows a rim.
+  g.globalCompositeOperation = 'destination-in';
+  const edge = g.createRadialGradient(64, 64, 20, 64, 64, 64);
+  edge.addColorStop(0, 'rgba(0,0,0,1)'); edge.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = edge; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 function starTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -57,7 +79,7 @@ export class Fx {
     scene.add(this.sparkPts);
     // --- textures and shared materials
     this.fireTex = radialTexture([[0, 'rgba(255,240,200,1)'], [0.35, 'rgba(255,150,50,0.85)'], [0.7, 'rgba(200,60,10,0.35)'], [1, 'rgba(120,20,0,0)']]);
-    this.smokeTex = radialTexture([[0, 'rgba(255,255,255,0.75)'], [0.5, 'rgba(255,255,255,0.35)'], [1, 'rgba(255,255,255,0)']]);
+    this.smokeTex = smokeTexture();
     this.scorchTex = radialTexture([[0, 'rgba(10,8,6,0.95)'], [0.45, 'rgba(15,12,10,0.7)'], [1, 'rgba(20,18,16,0)']]);
     this.scorchGeo = new THREE.PlaneGeometry(0.42, 0.42);
     this.scorches = [];
@@ -222,7 +244,7 @@ export class Fx {
     const mat = s.material;
     mat.map = fire ? this.fireTex : this.smokeTex;
     mat.blending = fire ? THREE.AdditiveBlending : THREE.NormalBlending;
-    mat.color.set(fire ? 0xffffff : 0x26282c);
+    mat.color.set(fire ? 0xffffff : 0x4a525e); // smoke: dark blue-grey that sits in the fog (was near-black 0x26282c)
     if (fire) mat.color.multiplyScalar(3);
     mat.rotation = R() * Math.PI * 2;
     mat.opacity = 0;
@@ -238,7 +260,7 @@ export class Fx {
       s.position.addScaledVector(vel, dt);
       vel.multiplyScalar(Math.exp(-dt * (fire ? 3 : 0.8)));
       s.scale.setScalar(size * (0.3 + 0.9 * Math.sqrt(Math.min(1, k))));
-      mat.opacity = fire ? Math.max(0, 1 - k) : Math.min(1, k * 5) * Math.max(0, 1 - k) * 0.85;
+      mat.opacity = fire ? Math.max(0, 1 - k) : Math.min(1, k * 5) * Math.max(0, 1 - k) * 0.7;
       mat.rotation += dt * 0.3;
       if (k < 1) return true;
       s.visible = false; s.userData.busy = false;

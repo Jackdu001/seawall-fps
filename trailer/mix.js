@@ -11,8 +11,8 @@ import { execFileSync } from 'node:child_process';
 import { FPS } from './timeline.js';
 
 const arg = (name, def) => { const i = process.argv.indexOf(name); return i >= 0 ? Number(process.argv[i + 1]) : def; };
-const MUSIC_DB = arg('--music-db', -12);   // music level against the effects (plan: about 12 dB lower)
-const MASTER_DB = arg('--master-db', 0);
+const MUSIC_DB = arg('--music-db', -9);    // music level (plan: about 12 dB under the effects; -9 still leaves them 7 LU above it)
+const MASTER_DB = arg('--master-db', 4);   // with the limiter, brings the mix into -16 to -12 LUFS (level check)
 const BED_DB = -18;                         // ambience and rotor hum under everything
 const LEN = 25;
 const POOL = 'audio/pool/';
@@ -66,7 +66,7 @@ const full = `${sfxGraph};
 [${nFx}:a]atrim=0:${LEN},asetpts=N/SR/TB,volume=${db(BED_DB)},afade=t=in:d=1.5,afade=t=out:st=${LEN - 2}:d=2[amb];
 [${nFx + 1}:a]aloop=loop=-1:size=240000,atrim=0:${(humTo - humFrom).toFixed(3)},asetpts=N/SR/TB,volume=${db(BED_DB)},afade=t=in:d=0.6,afade=t=out:st=${(humTo - humFrom - 0.6).toFixed(3)}:d=0.6,adelay=${Math.round(humFrom * 1000)}:all=1[hum];
 [${nFx + 2}:a]${musicChain}[mus];
-[sfx][amb][hum][mus]amix=inputs=4:normalize=0:duration=longest,volume=${db(MASTER_DB)},alimiter=limit=0.89,${end}[out]`;
+[sfx][amb][hum][mus]amix=inputs=4:normalize=0:duration=longest,volume=${db(MASTER_DB)},alimiter=limit=0.75:level=0,${end}[out]`;
 // No -stream_loop inputs: an endless input stalled FFmpeg near the end. The ambience (61 s) and the music
 // (161 s) are longer than the trailer; the 5 s rotor hum is looped inside the graph with aloop.
 ffmpeg([...sfxInputs, '-i', POOL + 'ambience_loop_01.wav', '-i', POOL + 'rotor_hum_loop_01.wav',

@@ -1,4 +1,4 @@
-Step 14 of 15 IN PROGRESS: trailer_video.mp4 stitched, picture checks A and B PASS. Next: shot-checker on trailer_check/frames/ (check C), then step 15.
+Step 14 of 15 IN PROGRESS: fixing the shot-checker's 2 MAJOR trailer problems; frames 900-1499 re-rendering (rerun `node tools/trailer-render.js` if it stops; it resumes). Then re-stitch, re-check, then step 15. Soundtrack levels already pass.
 
 # PROGRESS
 
@@ -287,3 +287,14 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
 ### 2026-12-20, step 14: stitched, checks A and B PASS
 - Stitched with crf 12 (`ffmpeg -framerate 60 -i trailer_frames/%05d.png -c:v libx264 -preset slow -pix_fmt yuv420p -crf 12 -r 60 -an trailer_video.mp4`, 242 MB). The plan's crf 18 failed check B (frames scored 0.94 to 0.96 against their PNGs, limit 0.97): the film grain and rain are fine noise that compression smooths away. Order was right all along: each frame scored 0.947 against its own PNG and 0.907 against the next one. Kept the check at 0.97 and raised the quality instead (crf 14 still failed at 0.962).
 - `node tools/trailer-check.js picture`: ALL PASS. 1,500 frames = 1,500 PNGs, 60 fps, 1920x1080, 25.000 s; every frame SSIM >= 0.97 (lowest 0.975 at frame 324). 50 frames extracted to `trailer_check/frames/` for check C.
+
+### 2026-12-20, step 14: shot-checker check C -> VERDICT FIX, fixed
+- Check C (50 frames from the stitched video): stitch quality fine (no blur, blocks, gray or frozen frames; captions on screen over 2 s; shots in plan order). 2 MAJOR, both confirmed by me:
+  1. Title card lettering was plain gray sans-serif; plan section 2 wants heavy stencil letters in cracked, worn steel. Fix (`src/hud.js`, `src/style.css`): Stencil font with a steel picture drawn on a canvas (brushed grain, wear patches, scratches, branching cracks; own seeded generator) clipped to the letters. Also changes the game's start, win and lose screens to match.
+  2. A round near-black disc hung in the sky after the close-up explosion (dark smoke sprites stacking). Fix (`src/fx.js`): clumpy soft-edged smoke texture, dark blue-grey that sits in the fog (was near-black), a bit fainter. Also applies in the game.
+- Also fixed from its minor notes: the defend timer showed "00:60" (now "01:00", mm:ss; a real game bug); a faint rifle ghost showed under the title card (rifle hidden there).
+- Frames 0-899 are not affected (checked: frames 501 and 900 re-rendered match the old ones to 90+ dB PSNR, a few pixels 1 level apart), so only frames 900-1499 are re-rendered.
+
+### 2026-12-20, step 15 prep: soundtrack levels tuned (picture not attached yet)
+- First mix: effects -15.8 LUFS, music -25.8, mix -18.8 LUFS, peak -0.7 dBTP: mix too quiet and peak over -1. Two causes: the limiter's auto-level turned the whole mix down (now `level=0`), and the loudness measure skips near-silence, so the effects alone measure loud while the full mix (music and beds fill the gaps) measures quieter.
+- Now in `trailer/mix.js` defaults: music -9 dB, master +4 dB, limiter 0.75. Result: effects -15.8, music -22.8 (effects 7 LU above, need 6), mix -15.5 LUFS (need -16 to -12), true peak -1.6 dBTP (need <= -1).

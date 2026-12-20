@@ -54,8 +54,10 @@ html, body {
 /* Start / win / lose screens */
 .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at 50% 60%, rgba(30, 48, 66, .55), rgba(3, 6, 10, .92)); cursor: pointer; }
-.title { font-family: Impact, "Arial Black", sans-serif; font-size: 150px; letter-spacing: .08em; color: #c9d1d8;
-  text-shadow: 0 2px 0 #59626b, 0 8px 30px rgba(0,0,0,.8); }
+/* Heavy stencil letters in cracked, worn steel (plan section 2); the steel picture is drawn in hud.js. */
+.title { font-family: Stencil, Impact, "Arial Black", sans-serif; font-size: 156px; letter-spacing: .06em; line-height: 1.05;
+  color: transparent; background: var(--steel, #c9d1d8) center / 100% 100%; -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 3px 0 #262b30) drop-shadow(0 10px 26px rgba(0, 0, 0, .85)); }
 .subtitle { margin-top: 6px; font-size: 18px; letter-spacing: .5em; font-weight: 300; color: #9fc6d8; }
 .prompt { margin-top: 56px; font-size: 16px; letter-spacing: .4em; text-transform: uppercase; animation: pulse 1.6s ease-in-out infinite; }
 .help { margin-top: 18px; font-size: 13px; letter-spacing: .12em; opacity: .55; }
