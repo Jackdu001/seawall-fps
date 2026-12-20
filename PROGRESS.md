@@ -1,4 +1,4 @@
-Step 8 of 15 DONE (shot-checker round 3: PASS, the 2nd PASS in a row, so the M5 loop ends). Next: step 10, ask Jack "Keep polishing, or make the trailer?" (his two queued fixes, wetter floor and sea flashing on the stairs, would be the polishing).
+Step 7 of 15 DONE (polish round 4: sea flashing fixed, wetter floor added, robot run PASS 14 of 14). Next: step 8, shot-checker round 4 (Sonnet 5.5).
 
 # PROGRESS
 
@@ -22,7 +22,7 @@ Step 8 of 15 DONE (shot-checker round 3: PASS, the 2nd PASS in a row, so the M5 
 4. Shot-checker round 1, MAJOR 1: drones don't match plan section 2. Rotor rings are flat pale cream with black blades and no orange glow; bodies read dark maroon/brown, not red (`02_walkway`, `03_firing_drone`, `05_hud_combat`). Fix: orange glow on the rotor rings strong enough for bloom, a clearer red body.
 5. Shot-checker round 1, MAJOR 2: muzzle flash far too big. It covers the lower-right quarter, hides the rifle and its cyan glow, floods nearby surfaces orange and tints the sky (`03`, `05`). Fix: smaller flash sprite, a weaker, shorter-range flash light, fade within 1 to 2 frames.
 
-## To fix after round 3 (Jack, 2026-12-20, voice: "We can do it after round three")
+## To fix after round 3 (Jack, 2026-12-20, voice: "We can do it after round three"): both FIXED in round 4, see the log
 1. Wetter floor: more puddles and a glossier wet deck, done without ray tracing (darker, shinier deck, puddles with ripples, cheap reflections), keeping the frame rate.
 2. The sea flashes oddly when walking DOWN the east stairs while facing the sea (up the stairs and on the walkway look fine).
 
@@ -40,7 +40,7 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 7 | Robot play | done (round 2: PASS, round 3: PASS) |
 | 8 | Check (shot-checker) | done (round 1: FIX, round 2: PASS, round 3: PASS) |
 | 9 | Fix | round 1 done (5 of 5 fixed); round 2 done (5 minor fixed) |
-| 10 | Stop and ask | pending |
+| 10 | Stop and ask | done: Jack chose "Keep polishing" (2026-12-20) |
 | 11 | Jack's go-ahead | pending |
 | 12 | Render frames | pending |
 | 13 | Build the soundtrack file | pending |
@@ -206,3 +206,19 @@ Fixed MINOR items 1 to 3 from the round-2 check first; then Jack said "Fix them 
   4. The drone being hit flashes white-pink in 03 (the hit flash, correct).
   5. The floodlight over the door blooms large; fits the look.
 - M5 loop: round 1 FIX, round 2 PASS, round 3 PASS: **2 PASS rounds in a row, the loop stops.** Next is step 10.
+### 2026-12-20, step 10: stop and ask
+- Asked "Keep polishing, or make the trailer?". Jack: "Keep polishing". So: fix the two queued items (sea flashing on the stairs, wetter floor), then run the robot (step 7) and the shot-checker (step 8) again. The trailer (steps 11 to 15) still needs Jack's own go-ahead.
+### 2026-12-20, step 9: fix, round 4 (after Jack chose "Keep polishing")
+- **Sea flashing on the stairs.** Cause: two seas at the same height. The gray placeholder sea from M1 lives in `level.group`, so `scene.remove(level.sea)` in `src/main.js` did nothing; the real (Env) sea sat on top of it at y = -2.2 and the two z-fought. Which one won flipped as the eye height changed, so walking down the stairs the sea switched between dark ripples and flat gray haze from frame to frame. Fix: `level.sea.removeFromParent()`.
+  - Test (test-first): new `tools/stairs-sea.js` walks down the east stairs at 60 Hz facing the sea, saves every frame and checks there is exactly one sea surface. Old code: **FAIL, 2 surfaces**, and the ripple contrast near the horizon jumped between about 6 and 14 from frame to frame. New code: **PASS, 1 surface**, contrast changes smoothly (12 to 19 over the walk).
+  - My first guess (glinting ripples) was wrong: I had softened the sea's ripples first, measured almost no change, then found the real cause and undid the softening, so the sea looks as before.
+- **Wetter floor** (`makeWet` in `src/env.js`, no ray tracing, no extra render passes):
+  - About twice as much deck under puddles (mask threshold 0.30 to 0.52, was 0.40 to 0.60).
+  - Glossier deck between puddles (roughness x0.42, was x0.55) and puddles 0.06 (was 0.07); deck colour x0.58 (was 0.62).
+  - Stronger sky reflection: x1.3 on the deck, x2.8 in puddles, so puddles show as shiny patches away from the lamps too.
+  - Rain-drop ripple rings in the puddles (bend the surface only; fade out beyond about 6 to 24 m so they don't shimmer far away).
+- Checks: `tools/spots.js` and `tools/closeup.js` pictures (`shots_quick/wet3/`, local only), no console errors. `node tools/flow-test.js` PASS, `node tools/stair-test.js` PASS, `npx vite build` OK.
+
+### 2026-12-20, step 7: robot play, round 4
+- `npm run shots`: **PASS, 14 of 14 checks**, loaded in 9.9 s, no console errors. Walk: 14 of 14 waypoints, 9 kills, 27 hits from 28 shots; drones fired 5 shots, 3 hits, 21 damage.
+- Frames: average 7.2 ms, median 8.3, 95% 12.5, worst 35.7. 41 frames over 16.7 ms, 1 over 33.3 ms. GPU was at 9% before the run (round 3 had 34% and 268 slow frames), which fits the earlier finding that the spikes came from other GPU load. The wet deck did not slow the game down.

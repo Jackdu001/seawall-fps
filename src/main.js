@@ -57,7 +57,9 @@ const mats = {
 
 // ---------- game objects ----------
 const level = new Level(scene, mats);
-scene.remove(level.sea); // the Env sea replaces the gray one
+// The Env sea replaces the gray one. It sits in level.group, not in the scene, so scene.remove() left it
+// in place: two seas at y = -2.2 z-fought and flashed (Jack, step 9 round 4). Take it out of its parent.
+level.sea.removeFromParent();
 const placedProps = applyProps(scene, level, assets.models, env);
 addMarkings(scene, level);
 containerCodes(scene, placedProps.containers);
