@@ -41,15 +41,15 @@ On-screen list note: the app's task list holds at most 12 items, so steps 12 to 
 | 4 | Build the game (M1 to M4) | done |
 | 5 | Run it | done |
 | 6 | Write the test script | done |
-| 7 | Robot play | done (round 2: PASS, round 3: PASS) |
-| 8 | Check (shot-checker) | done (round 1: FIX, round 2: PASS, round 3: PASS) |
-| 9 | Fix | round 1 done (5 of 5 fixed); round 2 done (5 minor fixed) |
-| 10 | Stop and ask | done: Jack chose "Keep polishing" (2026-12-20) |
-| 11 | Jack's go-ahead | pending |
-| 12 | Render frames | pending |
-| 13 | Build the soundtrack file | pending |
-| 14 | Stitch the picture and check it | pending |
-| 15 | Add the sound and check it | pending |
+| 7 | Robot play | done (5 rounds; rounds 2 to 5 all PASS) |
+| 8 | Check (shot-checker) | done (round 1: FIX, rounds 2 to 5: PASS) |
+| 9 | Fix | done (fixes in rounds 1 to 5; loop ended after 2 PASS in a row) |
+| 10 | Stop and ask | done: Jack chose "Keep polishing", then the trailer (2026-12-20) |
+| 11 | Jack's go-ahead | done (2026-12-20) |
+| 12 | Render frames | done (1,500 frames; 900 to 1499 re-rendered after fixes) |
+| 13 | Build the soundtrack file | done |
+| 14 | Stitch the picture and check it | done (checks A and B pass; shot-checker check C: FIX, then PASS) |
+| 15 | Add the sound and check it | done (26 of 26 sound checks pass) |
 
 ## Log
 
